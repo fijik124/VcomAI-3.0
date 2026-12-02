@@ -10,13 +10,19 @@ private _run = [clientOwner,-200];
 _group setVariable ["VCM_RunId",_run];
 {
     _unit enableAIFeature ["RADIOPROTOCOL",_x];
+    private _native = ["PATH","TARGET","AUTOTARGET","FSM","FIREWEAPON"] apply {_unit checkAIFeature _x};
     [] call VCM_fnc_RadioTick;
     [!(_unit checkAIFeature "RADIOPROTOCOL"),"unbound AI receives independent speech control"] call _assert;
+    [] call VCM_fnc_RadioTick;
+    [_unit getVariable "VCM_RadioProtocol" isEqualTo _x,"repeated speech updates preserve the original voice state"] call _assert;
     [_unit] call VCM_fnc_ReleaseUnitState;
     [!(_unit checkAIFeature "RADIOPROTOCOL"),"tactical cleanup cannot unmute an eligible squad"] call _assert;
     _group setVariable ["Vcm_Disable",true];
     [] call VCM_fnc_RadioTick;
-    [_unit checkAIFeature "RADIOPROTOCOL" isEqualTo _x,"speech release restores enabled and mission-muted originals"] call _assert;
+    [_unit checkAIFeature "RADIOPROTOCOL" isEqualTo _x && {isNil {_unit getVariable "VCM_RadioProtocol"}},
+        "speech release restores enabled and mission-muted originals and clears ownership"] call _assert;
+    [_native isEqualTo (["PATH","TARGET","AUTOTARGET","FSM","FIREWEAPON"] apply {_unit checkAIFeature _x}),
+        "muting speech preserves movement, targeting, FSM and firing"] call _assert;
     _group setVariable ["Vcm_Disable",false];
 } forEach [true,false];
 

@@ -71,11 +71,8 @@ sleep 0.2;
 [([_unit, _coveredPoint, _threat] call VCM_fnc_CoverProtection) == 0,
     "vehicles do not count as dependable static cover"] call _assert;
 deleteVehicle _vehicle;
-sleep 0.2;
-private _started = diag_tickTime;
-for "_i" from 1 to 20 do {[_unit, _threat, 10] call VCM_fnc_BoundPosition};
-diag_log format ["VCM_COVER_RESULT: covered=%1; exposed=%2; selected=%3; 20 searches=%4 ms",
-    _protectedScore, _openScore, _selected, 1000 * (diag_tickTime - _started)];
+diag_log format ["VCM_COVER_RESULT: covered=%1; exposed=%2; selected=%3",
+    _protectedScore, _openScore, _selected];
 _group setVariable ["Vcm_Disable", true];
 sleep 0.5;
 deleteVehicle _unit;

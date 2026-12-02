@@ -9,7 +9,7 @@ const suite = process.argv[2] || 'all';
 const world = suite === 'cqb-floors' ? 'Altis' : 'VR';
 const folder = path.join(root, `build/runtime/VCM_Regression.${world}`);
 const addon = process.argv.includes('--addon');
-assert.ok(['all','safety','tactics','vehicle','performance','advanced','cqb','cqb-floors','dependencies','doctrine','reactions','maintenance'].includes(suite));
+assert.ok(['all','cover','fire-movement','safety','tactics','vehicle','performance','advanced','cqb','cqb-floors','dependencies','doctrine','reactions','maintenance'].includes(suite));
 assert.ok(suite !== 'dependencies' || !addon, 'Missing-dependency checks require mission-script mode');
 const seconds = Number(process.argv.find(arg => arg.startsWith('--duration='))?.split('=')[1] || 60);
 assert.ok(Number.isInteger(seconds) && seconds >= 30 && seconds <= 1800);

@@ -1,28 +1,4 @@
 /* Native acceptance for 3.5 controls, bounded telemetry and physical feature safeguards. */
-// Exercise speech independently of binding without starting a tactical controller.
-private _voiceGroup = createGroup [west,true];
-_voiceGroup setVariable ["Vcm_Disable",true];
-_voiceGroup setVariable ["VCM_RunId",[clientOwner,-1]];
-private _voiceUnit = _voiceGroup createUnit ["B_Soldier_F",[11000,11000,0],[],0,"NONE"];
-_voiceUnit enableSimulationGlobal false;
-{
-    if (_x) then {_voiceUnit enableAI "RADIOPROTOCOL"} else {_voiceUnit disableAI "RADIOPROTOCOL"};
-    private _native = ["PATH","TARGET","AUTOTARGET","FSM","FIREWEAPON"] apply {_voiceUnit checkAIFeature _x};
-    _voiceGroup setVariable ["Vcm_Disable",false];
-    [] call VCM_fnc_RadioTick;
-    [!(_voiceUnit checkAIFeature "RADIOPROTOCOL"),"speech control mutes AI without binding a tactical controller"] call _assert;
-    [] call VCM_fnc_RadioTick;
-    [_voiceUnit getVariable "VCM_RadioProtocol" isEqualTo _x,"repeated speech updates preserve the original voice state"] call _assert;
-    _voiceGroup setVariable ["Vcm_Disable",true];
-    [] call VCM_fnc_RadioTick;
-    [_voiceGroup,[clientOwner,-1]] call VCM_fnc_CleanupGroup;
-    [_voiceUnit checkAIFeature "RADIOPROTOCOL" isEqualTo _x && {isNil {_voiceUnit getVariable "VCM_RadioProtocol"}},
-        "cleanup restores the original voice state, including mission-muted AI"] call _assert;
-    [_native isEqualTo (["PATH","TARGET","AUTOTARGET","FSM","FIREWEAPON"] apply {_voiceUnit checkAIFeature _x}),
-        "muting speech preserves movement, targeting, FSM and firing"] call _assert;
-    _voiceGroup setVariable ["VCM_RunId",[clientOwner,-1]];
-} forEach [true,false];
-deleteVehicle _voiceUnit; deleteGroup _voiceGroup;
 diag_log format ["VCM_ADVANCED_ENV: %1 CBA registered=%2 ACE Medical=%3",productVersion,missionNamespace getVariable ["VCM_CBARegistered",false],isClass (configFile >> "CfgPatches" >> "ace_medical")];
 VCM_ADVANCEDMOVEMENT = false;
 VCM_FIREMOVEMENT = false;
@@ -176,10 +152,6 @@ VCM_CASEVAC = true;
 _unit forceSpeed 2;
 private _attached = [_group,_key,_unit,_patient] call VCM_fnc_EvacAttach;
 [_attached && {attachedTo _patient == _unit} && {getForcedSpeed _unit == 1},"casualty evacuation physically attaches the patient at walking speed"] call _assert;
-private _patientBefore = getPosATL _patient;
-private _move = [_unit,_unit getPos [7,90],10] spawn VCM_fnc_MoveTo;
-waitUntil {sleep 0.25; scriptDone _move || {diag_tickTime > _deadline + 15}};
-[_patient distance2D _patientBefore > 2 && {lifeState _patient == "INCAPACITATED"},"evacuated casualty moves with the rescuer and stays unconscious"] call _assert;
 [_group,_key] call VCM_fnc_EvacRelease;
 [isNull attachedTo _patient && {getForcedSpeed _unit == 2} && {!(_patient getVariable ["VCM_PatientBusy",false])},"evacuation release detaches the patient and restores prior speed"] call _assert;
 _unit forceSpeed -1;

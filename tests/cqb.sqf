@@ -18,7 +18,6 @@ VCM_Debug = true;
     [_layout isEqualTo ([_building] call VCM_fnc_CQBLayout),typeOf _building + ": unchanged layout reuses cached geometry"] call _assert;
     deleteVehicle _building;
 } forEach ["Land_i_House_Small_01_V1_F","Land_i_House_Big_01_V1_F","Land_i_Barracks_V1_F"];
-[true,"native CQB geometry inspection completed"] call _assert;
 
 private _group = createGroup [west,true];
 _group setVariable ["VCM_Skilldisable",true];

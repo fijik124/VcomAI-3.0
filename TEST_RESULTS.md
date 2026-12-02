@@ -21,6 +21,19 @@ Completed checks have been removed from the active [IN_GAME_CHECKLIST.md](IN_GAM
 
 Completion applies to the described checks in the user's tested setup. Additional terrains, equipment, mission integrations and network configurations are not automatically certified. In particular, debugger/HUD coexistence, missing-data messages, disable cleanup, Zeus objective modules and room/door search visuals remain pending where their checklist rows are still `false`.
 
+## Test suite cleanup — December 2, 2026
+
+Reviewed every test scenario and runner. Consolidated AI speech checks in maintenance, keeping both original voice states, repeated updates, ownership cleanup and native feature preservation. Removed the duplicate casualty travel check (the full evacuation scenario still verifies delivery and unconscious state), an always-passing CQB assertion and the unasserted 20-search cover timing loop. The combat controller now runs alongside the feature scenarios, retaining its final liveness check without a separate 20-second sleep. No movement deadlines, multiplayer handoff checks, recorder observation windows or performance warm-up periods were shortened.
+
+`-Suite cover` and `-Suite fire-movement` now allow focused execution. The README explains suite inclusion and removes redundant maintenance/reactions runs from its release command list.
+
+- Static validation: **303 SQF files, zero errors, 444 advisory warnings**; all PowerShell test runners parse. Focused cover mission generation and entry point verified.
+- Packaged default runtime: **244 checks, 1 failure**. Both-team movement completion timed out on the second advance; every other check, including consolidated speech and the final combat-controller check, passed. Log: `build/runtime/profiles-20261202-163822/arma3server_x64_2026-12-02_16-38-22.rpt`.
+- Focused packaged fire-movement rerun: **77 checks, zero failures**, including both advances, in approximately 25 seconds including server startup. No movement code or deadline changed between those runs. Log: `build/runtime/profiles-20261202-164123/arma3server_x64_2026-12-02_16-41-23.rpt`.
+- Shortened packaged advanced suite: **120 checks, zero failures**, including full native evacuation delivery. Log: `build/runtime/profiles-20261202-164202/arma3server_x64_2026-12-02_16-42-02.rpt`.
+
+The removed 20-second wait is a fixed saving; native navigation varies, so these runs do not establish an overall percentage speedup. The combined-run movement timeout remains a test reliability concern. Multiplayer, graphical, load, doctrine and full CQB suites were not rerun for this cleanup; the CQB edit only removes an unconditional pass.
+
 ## Order responsiveness and legacy cleanup — December 2, 2026
 
 This revision supersedes the November binding-only speech implementation below. Speech control now also covers AI teammates in player-led groups, while preserving player control. See [MIGRATION.md](MIGRATION.md) for all changes and removed public functions.

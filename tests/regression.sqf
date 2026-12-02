@@ -156,11 +156,9 @@ Vcm_ActivateAI = true;
 _group call VCM_fnc_SquadExc;
 sleep 0.2;
 
-// Let the actual FSM traverse combat/rearm/vehicle checks with simulation enabled.
+// Exercise the live combat FSM while the independent feature scenarios run.
 _unit enableSimulationGlobal true;
 _unit setBehaviour "COMBAT";
-sleep 20;
-[_group in VcmAI_ActiveList, "combat controller remains active"] call _assert;
 
 [] call compile preprocessFileLineNumbers "maintenance.sqf";
 [] call compile preprocessFileLineNumbers "cover.sqf";
@@ -170,6 +168,7 @@ sleep 20;
 [] call compile preprocessFileLineNumbers "vehicle.sqf";
 [] call compile preprocessFileLineNumbers "reactions.sqf";
 
+[_group in VcmAI_ActiveList, "combat controller remains active"] call _assert;
 Vcm_ActivateAI = false;
 sleep 0.5;
 deleteVehicle _unit;

@@ -39,15 +39,30 @@ Build and package with Node.js, PowerShell and the `hemtt` command on PATH:
 node tests/validate.mjs
 node tools/build-release.mjs
 ./tests/run-runtime.ps1 -Addon
-./tests/run-runtime.ps1 -Addon -Suite maintenance
 ./tests/run-runtime.ps1 -Addon -Suite advanced
-./tests/run-runtime.ps1 -Addon -Suite reactions
 ./tests/run-runtime.ps1 -Addon -Suite doctrine -TimeoutSeconds 480
 ./tests/run-runtime.ps1 -Addon -Suite cqb
 ./tests/run-runtime.ps1 -Addon -Suite cqb-floors
 ./tests/run-multiplayer.ps1 -Addon
 ./tools/package-upload.ps1
 ```
+
+For routine edits, run `node tests/validate.mjs` and the relevant focused suite below. Rebuild before testing with `-Addon`; omit `-Addon` to test current mission-script sources. The commands above are the broader release checks, not a list to repeat after every edit.
+
+| Changed behavior | Focused runtime suite |
+| --- | --- |
+| Speech, immediate orders, rearming, dismount policy, legacy skills | `-Suite maintenance` |
+| Cover selection and native travel | `-Suite cover` |
+| Coordinated advances and cancellation | `-Suite fire-movement` |
+| Firing/grenade safety, tactics, mounted firing | `-Suite safety`, `-Suite tactics`, or `-Suite vehicle` |
+| Civilians and surrender | `-Suite reactions` |
+| Telemetry, recovery, smoke, convoy, coordination and evacuation | `-Suite advanced` |
+| Doctrine, command points, recon, night equipment and autonomy | `-Suite doctrine` |
+| Room search and cancellation / terrain floor traversal | `-Suite cqb` / `-Suite cqb-floors` |
+
+The default runtime suite (`-Suite all`) already includes maintenance, cover, safety, fire-movement, tactics, vehicle and reactions. Do not rerun those focused suites after it passes unless something changes. The advanced suite includes coordination and evacuation; the CQB suite includes its cancellation/locked-door cases; doctrine includes autonomy. The full multiplayer runner already includes its advanced, reactions and doctrine scenarios, so its `-AdvancedOnly` and `-ReactionsOnly` switches are alternatives for focused work.
+
+Use `./tests/run-debug.ps1 -Visible` for player command, gameplay/Zeus UI and recorder changes. Use `./tests/run-performance.ps1 -Addon` for performance changes; it runs the matched VCOM-off/on load comparison. These cover distinct behavior and remain available separately. Negative dependency startup uses `-Suite dependencies` in mission-script mode.
 
 Version 3.6.0 adds full mapped room search with geometry sampling, floor and door routes, doorway stacking, observed coverage and partial-search reports. Native indoor movement retains its mission-enabled FSM. The debugger displays chosen actions and reasons, native commands, intended destinations, planned CQB routes, room coverage and live door states. CBA exposes search limits and observation timing alongside existing controls. To inspect AI, enable **Enable AI debugger and telemetry** and **Debugger: show panel and 3D overlay** on the **Server** tab under **VCOM Edited by Fijik > 18 Debugger and Telemetry**. Both switches follow the server for all players and later joiners, overriding saved client preferences. Telemetry defaults off and panel visibility defaults on.
 
