@@ -56,12 +56,8 @@
         "ContactPosition",
         "KnownContacts",
         "ClstEmy",
-        "ClstObj",
         "Classname",
-        "EnemyArray",
-        "FriendlyArray",
         "HearingAids",
-        "Heights",
         "IRCHECK",
         "KnowAbout",
         "isFlatEmpty",
@@ -80,7 +76,8 @@
         "DebugPanel",
         "PlanBudget",
         "RecoveryPosition",
-        "ReleaseUnitState"
+        "ReleaseUnitState",
+        "RadioTick"
       ]
     },
     {
@@ -124,7 +121,6 @@
         "FrmChnge",
         "Garrison",
         "GarrisonLight",
-        "WyptChk",
         "SmokeCover",
         "OpenNearDoors",
         "TaskOperation",
@@ -150,12 +146,12 @@
         "VehicleCheck",
         "VehicleMove",
         "IsTransport",
-        "TransportVehicle",
         "VehicleFrontClear",
         "ConvoyRelease",
         "ConvoyTick",
         "VehicleAssist",
-        "InfantryAssist"
+        "InfantryAssist",
+        "UnloadControl"
       ]
     },
     {
@@ -186,7 +182,6 @@
         "SupportAssign",
         "ArtyCall",
         "ArtyManage",
-        "CheckArty",
         "ClstWarn",
         "CoordReady",
         "CoordRelease",
@@ -214,7 +209,6 @@
         "DropWeapons",
         "ActRearm",
         "ArmStatics",
-        "BoxNrst",
         "DeployStatic",
         "EmptyStatic",
         "HasMine",

@@ -64,12 +64,14 @@ for "_phase" from 0 to 1 do {
         sleep 0.25;
         if (!call _valid) then {_reason = "cancelled"} else {
             if (diag_tickTime >= _nextMove) then {
-                // Native combat can interrupt doMove to engage; keep the moving team's bounded intent current.
+                // Preserve a progressing route; only recover stalled or diverted movers.
                 {
                     private _destination = _destinations select _forEachIndex;
                     private _sample = _progress select _forEachIndex;
+                    private _stalled = false;
                     if (diag_tickTime - (_sample select 1) >= VCM_UNSTUCKSECONDS) then {
-                        if (_x distance (_sample select 0) < 0.75 && {_x distance _destination > 3} && {VCM_UNSTUCK}) then {
+                        _stalled = _x distance (_sample select 0) < 0.75;
+                        if (_stalled && {_x distance _destination > 3} && {VCM_UNSTUCK}) then {
                             private _attempt = 1 + (_sample select 2);
                             _sample set [2,_attempt];
                             if (_attempt > floor VCM_UNSTUCKTRIES) then {_reason = "stuck"} else {
@@ -80,8 +82,13 @@ for "_phase" from 0 to 1 do {
                         _sample set [1,diag_tickTime];
                     };
                     private _leg = _sample select 3;
-                    if (_leg isNotEqualTo [] && {_x distance _leg < 2}) then {_sample set [3,[]]; _leg = []};
-                    if (_x distance _destination > 3) then {[_x,if (_leg isEqualTo []) then {_destination} else {_leg},_run,_key] call VCM_fnc_IssueMove};
+                    private _legComplete = _leg isNotEqualTo [] && {_x distance _leg < 2};
+                    if (_legComplete) then {_sample set [3,[]]; _leg = []};
+                    private _goal = if (_leg isEqualTo []) then {_destination} else {_leg};
+                    private _diverted = ((expectedDestination _x) select 0) distance _goal > 3;
+                    if (_reason == "completed" && {_x distance _destination > 3} && {_stalled || {_diverted} || {_legComplete}}) then {
+                        [_x,_goal,_run,_key] call VCM_fnc_IssueMove;
+                    };
                 } forEach _movers;
                 _nextMove = diag_tickTime + 2;
             };

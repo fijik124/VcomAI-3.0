@@ -162,6 +162,7 @@ _unit setBehaviour "COMBAT";
 sleep 20;
 [_group in VcmAI_ActiveList, "combat controller remains active"] call _assert;
 
+[] call compile preprocessFileLineNumbers "maintenance.sqf";
 [] call compile preprocessFileLineNumbers "cover.sqf";
 [] call compile preprocessFileLineNumbers "safety.sqf";
 [] call compile preprocessFileLineNumbers "fire-movement.sqf";

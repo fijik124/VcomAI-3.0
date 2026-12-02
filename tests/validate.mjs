@@ -14,10 +14,7 @@ fs.rmSync(stage, { recursive: true, force: true });
 fs.mkdirSync(path.join(stage, '.hemtt'), { recursive: true });
 const addon = path.join(stage, 'addons', 'vcom');
 fs.mkdirSync(addon, { recursive: true });
-fs.cpSync(path.join(root, 'Vcom'), path.join(addon, 'Vcom'), {
-  recursive: true,
-  filter: source => path.basename(source) !== 'Playground.sqf', // Unregistered scratchpad, not mission code.
-});
+fs.cpSync(path.join(root, 'Vcom'), path.join(addon, 'Vcom'), { recursive: true });
 fs.copyFileSync(path.join(root, 'description.ext'), path.join(addon, 'mission.hpp'));
 fs.copyFileSync(path.join(root, 'init.sqf'), path.join(addon, 'init.sqf'));
 fs.copyFileSync(path.join(root, 'tests/regression.sqf'), path.join(addon, 'regression.sqf'));
@@ -29,6 +26,7 @@ fs.copyFileSync(path.join(root, 'tests/tactics.sqf'), path.join(addon, 'tactics.
 fs.copyFileSync(path.join(root, 'tests/vehicle.sqf'), path.join(addon, 'vehicle.sqf'));
 fs.copyFileSync(path.join(root, 'tests/performance.sqf'), path.join(addon, 'performance.sqf'));
 fs.copyFileSync(path.join(root, 'tests/advanced.sqf'), path.join(addon, 'advanced.sqf'));
+fs.copyFileSync(path.join(root, 'tests/maintenance.sqf'), path.join(addon, 'maintenance.sqf'));
 fs.copyFileSync(path.join(root, 'tests/reactions.sqf'), path.join(addon, 'reactions.sqf'));
 fs.copyFileSync(path.join(root, 'tests/coordination.sqf'), path.join(addon, 'coordination.sqf'));
 fs.copyFileSync(path.join(root, 'tests/evacuation.sqf'), path.join(addon, 'evacuation.sqf'));
@@ -64,7 +62,6 @@ const declared = new Set([...declarations.matchAll(/class\s+(\w+)\s*\{/g)].map(m
 for (const entry of fs.readdirSync(path.join(root, 'Vcom/Functions/VCM_Functions'))) {
   if (!entry.startsWith('fn_') || !entry.endsWith('.sqf')) continue;
   const name = entry.slice(3, -4).toLowerCase();
-  if (name === 'transportvehicle') continue; // Existing unused helper is intentionally unregistered.
   assert.ok(declared.has(name), `${entry} missing CfgFunctions entry`);
 }
 console.log(`Structural checks passed: ${states.length} FSM states, ${clauses.length} extracted SQF clauses.`);

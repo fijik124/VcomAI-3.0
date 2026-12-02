@@ -33,7 +33,7 @@ private _magCount = 0;
 //If unit has less than the wanted limit, then make the unit find ammo!
 if (_magCount < _magLimit) then {
 	//Find closest men!
-	_potRearm = _x nearEntities [["WeaponHolderSimulated", "Man", "Air", "Car", "Motorcycle", "Tank"], 200];
+	private _potRearm = nearestObjects [_x,["WeaponHolderSimulated", "Man", "Air", "Car", "Motorcycle", "Tank"],200];
 	_potRearm = _potRearm - [_x];
 	{
 		if (alive _x && {_x isKindOf "Man"}) then {_potRearm = _potRearm - [_x];};

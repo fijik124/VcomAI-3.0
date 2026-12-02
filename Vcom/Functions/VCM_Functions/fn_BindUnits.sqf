@@ -20,9 +20,6 @@ _bound = _bound select {group _x == _group && {!([_x] call VCM_fnc_HumanControll
         // A joined unit may still carry this machine's previous group's handlers.
         private _previous = _unit getVariable ["VCM_Handlers", [[], []]];
         [_unit] call VCM_fnc_ReleaseUnitState;
-        // Preserve mission voice settings across cleanup and headless-client transfers.
-        _unit setVariable ["VCM_RadioProtocol",_unit checkAIFeature "RADIOPROTOCOL",true];
-        _unit disableAI "RADIOPROTOCOL";
         private _taskKey = _unit getVariable ["VCM_TaskKey",[]];
         if (_taskKey isNotEqualTo []) then {[_unit,_taskKey] call VCM_fnc_ReleaseTacticalUnit};
         {_unit removeEventHandler _x} forEach (_previous select 1);

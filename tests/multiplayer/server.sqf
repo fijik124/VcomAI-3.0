@@ -125,9 +125,30 @@ if (VCM_TestAddonChecks isNotEqualTo []) then {
 } forEach [_first,2];
 [objNull,"resetGroup","",[_jipDoctrineGroup],getPosATL _jipDoctrineUnit,0,10] call VCM_fnc_CommanderOrder;
 _jipDoctrineGroup setVariable ["Vcm_Disable",true,true];
-sleep 2;
+[{_jipDoctrineUnit checkAIFeature "RADIOPROTOCOL"},5] call _await;
 [_jipDoctrineUnit checkAIFeature "RADIOPROTOCOL","disabling VCOM restores voice after headless-client handoff"] call _assert;
 deleteVehicle _jipDoctrineUnit; deleteGroup _jipDoctrineGroup;
+
+private _unloadGroup = createGroup [west,true];
+_unloadGroup setVariable ["VCM_NOAUTOTACTICS",true,true];
+_unloadGroup setVariable ["VCM_Skilldisable",true,true];
+private _unloadDriver = _unloadGroup createUnit ["B_Soldier_F",[19000,19000,0],[],0,"NONE"];
+private _unloadTruck = createVehicle ["B_Truck_01_transport_F",[19000,19000,0],[],0,"NONE"];
+_unloadTruck setFuel 0;
+_unloadTruck setUnloadInCombat [true,false];
+_unloadDriver moveInDriver _unloadTruck;
+_unloadGroup call VCM_fnc_SquadExc;
+_unloadGroup call VCM_fnc_VehicleCheck;
+[_unloadGroup,_first,"vehicle dismount policy to HC"] call _transfer;
+["unloadCheck",_unloadGroup,"unload-check"] remoteExecCall ["VCM_test_fnc_Scenario",_first];
+sleep 0.5;
+_unloadGroup setVariable ["Vcm_Disable",true,true];
+sleep 3;
+private _unloadProbe = [_first,"unload-restored",[_unloadGroup]] call _probe;
+private _unloadUnits = ((_unloadProbe param [3,[]]) param [0,[]]) param [5,[]];
+[count _unloadUnits == 1 && {(_unloadUnits select 0 select 19) isEqualTo [true,false]},
+    "HC cleanup restores the dismount policy saved by the previous owner"] call _assert;
+deleteVehicle _unloadDriver; deleteVehicle _unloadTruck; deleteGroup _unloadGroup;
 
 if (missionNamespace getVariable ["VCM_MP_ReactionsOnly",false]) exitWith {
     [] call compile preprocessFileLineNumbers "mp\reactions.sqf";

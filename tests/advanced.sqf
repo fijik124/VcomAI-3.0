@@ -1,16 +1,20 @@
 /* Native acceptance for 3.5 controls, bounded telemetry and physical feature safeguards. */
-// Bind and release without starting a controller, so lifecycle checks cannot race the scanner.
+// Exercise speech independently of binding without starting a tactical controller.
 private _voiceGroup = createGroup [west,true];
 _voiceGroup setVariable ["Vcm_Disable",true];
 _voiceGroup setVariable ["VCM_RunId",[clientOwner,-1]];
 private _voiceUnit = _voiceGroup createUnit ["B_Soldier_F",[11000,11000,0],[],0,"NONE"];
+_voiceUnit enableSimulationGlobal false;
 {
     if (_x) then {_voiceUnit enableAI "RADIOPROTOCOL"} else {_voiceUnit disableAI "RADIOPROTOCOL"};
     private _native = ["PATH","TARGET","AUTOTARGET","FSM","FIREWEAPON"] apply {_voiceUnit checkAIFeature _x};
-    [_voiceGroup] call VCM_fnc_BindUnits;
-    [!(_voiceUnit checkAIFeature "RADIOPROTOCOL"),"binding AI disables native radio speech"] call _assert;
-    [_voiceGroup] call VCM_fnc_BindUnits;
-    [_voiceUnit getVariable "VCM_RadioProtocol" isEqualTo _x,"repeated binding preserves the original voice state"] call _assert;
+    _voiceGroup setVariable ["Vcm_Disable",false];
+    [] call VCM_fnc_RadioTick;
+    [!(_voiceUnit checkAIFeature "RADIOPROTOCOL"),"speech control mutes AI without binding a tactical controller"] call _assert;
+    [] call VCM_fnc_RadioTick;
+    [_voiceUnit getVariable "VCM_RadioProtocol" isEqualTo _x,"repeated speech updates preserve the original voice state"] call _assert;
+    _voiceGroup setVariable ["Vcm_Disable",true];
+    [] call VCM_fnc_RadioTick;
     [_voiceGroup,[clientOwner,-1]] call VCM_fnc_CleanupGroup;
     [_voiceUnit checkAIFeature "RADIOPROTOCOL" isEqualTo _x && {isNil {_voiceUnit getVariable "VCM_RadioProtocol"}},
         "cleanup restores the original voice state, including mission-muted AI"] call _assert;

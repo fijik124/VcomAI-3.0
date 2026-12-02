@@ -95,6 +95,8 @@ class VCOM
 		class ActionValid {};
 		class MoveTo {};
 		class BindUnits {};
+		class RadioTick {};
+		class UnloadControl {};
 		class CleanupGroup {};
 		class RestoreCombat {};
 		class AddWaypoint {};
@@ -160,12 +162,6 @@ class VCOM
 		// group call VCM_fnc_ArtyManage;
 		class ArtyManage {};
 
-		// [entity, unit] call VCM_fnc_BoxNrst;
-		class BoxNrst {};
-
-		// unit call VCM_fnc_CheckArty;
-		class CheckArty {};
-
 		// [string] call VCM_fnc_Classname;
 		class Classname {};
 
@@ -175,17 +171,11 @@ class VCOM
 		// unit call VCM_fnc_ClstEmy;
 		class ClstEmy {};
 
-		// [list, object, order, script] call VCM_fnc_ClstObj;
-		class ClstObj {};
-
 		// [unit, killer] call VCM_fnc_ClstWarn;
 		class ClstWarn {};
 
 		// [group, searchDistance] call VCM_fnc_EmptyStatic;
 		class EmptyStatic {};
-
-		// unit call VCM_fnc_EnemyArray;
-		class EnemyArray {};
 
 		// [groupLeader, moveDistance] call VCM_fnc_FindCover;
 		class FindCover {};
@@ -195,9 +185,6 @@ class VCOM
 
 		// [groupLeader, moveDistance] call VCM_fnc_ForceMove;
 		class ForceMove {};
-
-		// unit call VCM_fnc_FriendlyArray;
-		class FriendlyArray {};
 
 		// unit call VCM_fnc_FrmChnge;
 		class FrmChnge {};
@@ -213,9 +200,6 @@ class VCOM
 
 		// [unit, weapon, muzzle, mode, ammo, magazine, bullet, gunner] call VCM_fnc_HearingAids;
 		class HearingAids {};
-
-		// [object, searchRadius, precision, sortingOrder] call VCM_fnc_Heights;
-		class Heights {};
 
 		// [] call VCM_fnc_IRCHECK;
 		class IRCHECK {};
@@ -243,9 +227,6 @@ class VCOM
 
 		// group call VCM_fnc_SquadExc;
 		class SquadExc {};
-
-		// group call VCM_fnc_WyptChk;
-		class WyptChk {};
 
 		//group call VCM_fnc_VehicleCommandeer;
 		class vehiclecommandeer {};

@@ -21,6 +21,8 @@ Install CBA_A3, ACE and `@VCOM_Edited_by_Fijik` on the server, headless clients 
 
 Configure VCOM through CBA Addon Options. The non-CBA switch, vanilla treatment functions, hit reactions and unused medic scans are removed in 3.7.0. Existing tactical settings and mission-script installation remain supported. Optional `userconfig/VCOM_AI` startup defaults remain available for advanced settings; saved CBA values take priority. Source functions stay in their existing locations; [tools/addon-project.json](tools/addon-project.json) assigns every function to one PBO. The build copies each function once and rewrites the two internal resource paths to their owning PBOs.
 
+Tactical movement uses silent orders and preserves progressing routes. Speech suppression also covers AI teammates in player-led groups; native command sentences are disabled on eligible player clients. Original voice settings return when VCOM is disabled or the group opts out. Player-led squads remain under player control. See [MIGRATION.md](MIGRATION.md) for removed legacy functions and compatibility notes.
+
 Version 3.8.0 adds autonomous counter-flanking, recon observation/reporting, night discipline, defensive positions, doctrine selection and bounded danger memory. AI chooses its own behavior. Eight optional Zeus modules provide specific objectives, fallback/danger overrides and resets; five Eden-only presets support mission authors. Authorized curators see local point/danger markers. See [COMMANDS.md](COMMANDS.md) for automatic decisions, optional overrides, reset controls and limits.
 
 Civilian flight/prone freezing and broken-squad surrender are enabled by default. Configure them under **19 Civilian Reactions** and **20 Surrender** in CBA Addon Options. Surrendered troops drop equipped firearms with attachments and loaded ammunition when weapon dropping is enabled. ACE Captives handles surrender and handcuffing when available. See [FEATURES.md](FEATURES.md) for thresholds, mission opt-outs and cleanup behavior.
@@ -37,6 +39,7 @@ Build and package with Node.js, PowerShell and the `hemtt` command on PATH:
 node tests/validate.mjs
 node tools/build-release.mjs
 ./tests/run-runtime.ps1 -Addon
+./tests/run-runtime.ps1 -Addon -Suite maintenance
 ./tests/run-runtime.ps1 -Addon -Suite advanced
 ./tests/run-runtime.ps1 -Addon -Suite reactions
 ./tests/run-runtime.ps1 -Addon -Suite doctrine -TimeoutSeconds 480

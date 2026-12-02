@@ -21,6 +21,19 @@ Completed checks have been removed from the active [IN_GAME_CHECKLIST.md](IN_GAM
 
 Completion applies to the described checks in the user's tested setup. Additional terrains, equipment, mission integrations and network configurations are not automatically certified. In particular, debugger/HUD coexistence, missing-data messages, disable cleanup, Zeus objective modules and room/door search visuals remain pending where their checklist rows are still `false`.
 
+## Order responsiveness and legacy cleanup — December 2, 2026
+
+This revision supersedes the November binding-only speech implementation below. Speech control now also covers AI teammates in player-led groups, while preserving player control. See [MIGRATION.md](MIGRATION.md) for all changes and removed public functions.
+
+Validated with installed Arma 3 2.22.154220 x64 (profiling executable), CBA 3.20.0.261124 and ACE 3.21.4.117:
+
+- HEMTT: **303 SQF files compiled, zero errors, 444 advisory warnings**. All eight signed PBOs built successfully.
+- Focused mission-script maintenance suite: **13 checks, zero failures**. Covers independent voice restoration, dismount policy restoration, preservation of newer mission policy, legacy skill-array indexes, actual ammunition pickup from a corpse and physical movement after a silent order. Log: `build/runtime/profiles-20261202-161811/arma3server_x64_2026-12-02_16-18-11.rpt`.
+- Full packaged regression: **240 checks, zero failures**, including maintenance, both coordinated advances, retreat, firing safety, vehicles and civilian/surrender reactions. Log: `build/runtime/profiles-20261202-161913/arma3server_x64_2026-12-02_16-19-14.rpt`.
+- Visible graphical client: **25 checks, zero failures**. Player-squad command movement crossed the 0.5-meter threshold after **0.601 seconds**. Both native command-sentence and AI radio-protocol suppression were checked, along with restoration and preservation of teammate combat features. This is one controlled scenario, not a universal latency guarantee; the runner uses `-noSound`, so this verifies engine flags and physical movement rather than an audio recording. Log: `build/debug/run-20261202-162203/arma3_x64_2026-12-02_16-22-04.rpt`.
+- Packaged multiplayer: **198 checks, zero failures**, with two joining HCs. Voice survives transfers and restores on opt-out; vehicle dismount policy is restored by the new owner; active artillery fires a native projectile; controllers recover after HC disconnect. Log: `build/multiplayer/run-20261202-162330/server/arma3server_x64_2026-12-02_16-23-31.rpt`.
+- Packaged 128-AI load and cleanup: **52 checks, zero failures**, over 61.677 seconds. Mean server FPS was 22.6427, tenth-percentile FPS 19.5599; all tracked AI features were restored after disabling VCOM. No matched baseline was run, so this does not establish a performance improvement or regression against the historical runs below. Log: `build/runtime/profiles-20261202-162922/arma3server_x64_2026-12-02_16-29-22.rpt`.
+
 ## Full checklist recorder verification
 
 On November 24, 2026, the graphical client suite passed **20 checks with zero failures**, including local recording with telemetry disabled, owner evidence publication and recording cleanup. The runner also checked that the player RPT contained session, settings, samples, groups, units, owner evidence, scenario markers and an end record. Log: `build/debug/run-20261124-151737/arma3_x64_2026-11-24_15-17-38.rpt`.

@@ -1,5 +1,16 @@
 # VCOM Edited by Fijik: Arma 3 2.22 migration
 
+## Maintenance and order responsiveness (December 2, 2026)
+
+- Scripted tactical movement uses silent `doMove` orders. Fire-and-movement advances retain progressing routes and reissue orders only when stalled, diverted or finishing a recovery leg.
+- Speech control runs independently of the tactical controller, including AI in player-led groups. Eligible player clients also disable native command sentences; scripted `kbTell` conversations are unaffected. Global disable, group opt-out and side changes restore original voice settings. Player-led groups remain excluded from autonomous tactical control.
+- Vehicle combat dismount settings are saved and restored on release, including empty vehicles and ownership changes. A newer mission-authored policy is preserved.
+- Rearming searches include dead soldiers and sort ammunition sources by distance.
+- Removed unused `VCM_fnc_BoxNrst`, `VCM_fnc_ClstObj`, `VCM_fnc_EnemyArray`, `VCM_fnc_FriendlyArray`, `VCM_fnc_Heights`, `VCM_fnc_WyptChk` and obsolete `VCM_fnc_CheckArty`. Remove external mission calls to these functions. The unregistered transport stub and scratchpad are also removed; active artillery remains supported.
+- The ignored `endurance` skill is no longer assigned. Custom class skill arrays retain ten slots: index 8 is unused and `reloadSpeed` remains at index 9.
+
+Run the `maintenance` runtime suite for order latency, voice lifecycle, dismount restoration, corpse discovery and legacy skill-array compatibility. The graphical client suite checks player-squad command latency and voice restoration; multiplayer tests check voice after headless-client transfers.
+
 Future behavior requests and remaining acceptance work are tracked in [ROADMAP.md](ROADMAP.md).
 The additional behaviors, settings, performance work and addon installation are described in [FEATURES.md](FEATURES.md).
 
@@ -109,7 +120,7 @@ Node.js and HEMTT are needed for static validation:
 node tests/validate.mjs
 ```
 
-This stages a temporary addon under `build/validation` and runs `hemtt check` using the command on PATH. It compiles mission SQF plus all embedded FSM clauses and checks controller registration and cancellation transitions. Full diagnostics are in `build/validation.log`. Existing advisory warnings remain. The unregistered `Playground.sqf` scratchpad is excluded; it is not executed by the mission.
+This stages a temporary addon under `build/validation` and runs `hemtt check` using the command on PATH. It compiles mission SQF plus all embedded FSM clauses and checks controller registration and cancellation transitions. Full diagnostics are in `build/validation.log`. Existing advisory warnings remain.
 
 Run the native regression mission with an installed Arma 3 dedicated-server executable:
 

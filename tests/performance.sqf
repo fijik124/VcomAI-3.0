@@ -50,6 +50,7 @@ diag_log format ["VCM_PERF_RESULT: enabled=%1; units=%2; meanFPS=%3; p10FPS=%4; 
     "performance load has no duplicate group controllers"] call _assert;
 Vcm_ActivateAI = false;
 sleep 2;
+[] call VCM_fnc_RadioTick;
 [VcmAI_ActiveList isEqualTo [], "performance load releases every controller on shutdown"] call _assert;
 private _restored = true;
 {

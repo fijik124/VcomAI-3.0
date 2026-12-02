@@ -68,6 +68,7 @@ if (hasInterface) then {
     };
 };
 while {true} do {
+    [] call VCM_fnc_RadioTick;
     // Include previous participants after death or side/group changes, so owned locks are released.
     private _reactions = +VCM_ReactionUnits;
     {

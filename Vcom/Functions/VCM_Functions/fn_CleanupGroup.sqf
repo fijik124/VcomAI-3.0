@@ -27,6 +27,10 @@ if (!_current) exitWith {
     if (isNull _group) then {VcmAI_ActiveList = VcmAI_ActiveList - [_group]};
 };
 [_group] call VCM_fnc_RestoreCombat;
+if (local _group) then {
+    {[_x,_group] call VCM_fnc_UnloadControl} forEach (_group getVariable ["VCM_UnloadVehicles",[]]);
+    _group setVariable ["VCM_UnloadVehicles",nil,true];
+};
 _group setVariable ["VCM_BoundUnits", []];
 _group setVariable ["VCM_GarrisonBusy", false];
 if (local _group) then {

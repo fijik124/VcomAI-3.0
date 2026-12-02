@@ -5,6 +5,7 @@ if (!local _group) exitWith {};
 private _unit = leader _group;
 private _run = _group getVariable ["VCM_RunId", []];
 switch (_operation) do {
+    case "unloadCheck": {_group call VCM_fnc_VehicleCheck};
     case "prepareReaction": {
         {_x disableAI "AUTOTARGET"; _x setUnitPos "MIDDLE"; _x forceSpeed 2} forEach units _group;
     };

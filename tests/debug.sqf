@@ -18,6 +18,33 @@ private _ready = [{hasInterface && {!isNull player} && {!isNull findDisplay 46} 
     {missionNamespace getVariable ["VCM_ServerReady",false]}},30] call _await;
 [_ready,"test runs with an actual player display and VCOM startup"] call _assert;
 if (!_ready) exitWith {diag_log format ["VCM_DEBUG_TEST_DONE: %1 checks, %2 failures",_count,_failures]; endMission "LOSER"};
+private _sentences = sentencesEnabled;
+private _playerGroup = group player;
+private _teammate = _playerGroup createUnit ["B_Soldier_F",[505,500,0],[],0,"NONE"];
+_teammate allowDamage false;
+private _features = ["PATH","TARGET","AUTOTARGET","FSM","FIREWEAPON"] apply {_teammate checkAIFeature _x};
+_playerGroup setVariable ["Vcm_Disable",false];
+[] call VCM_fnc_RadioTick;
+[!sentencesEnabled && {!(_teammate checkAIFeature "RADIOPROTOCOL")},"player orders and AI teammate acknowledgements are muted"] call _assert;
+[!([_playerGroup] call VCM_fnc_GroupEnabled) && {(_playerGroup getVariable ["VCM_RunId",[]]) isEqualTo []} &&
+    {_features isEqualTo (["PATH","TARGET","AUTOTARGET","FSM","FIREWEAPON"] apply {_teammate checkAIFeature _x})},
+    "speech control leaves the player in command and preserves teammate combat features"] call _assert;
+private _origin = getPosATL _teammate;
+private _orderTime = diag_tickTime;
+_teammate commandMove [535,500,0];
+private _moved = [{_teammate distance2D _origin > 0.5},5] call _await;
+diag_log format ["VCM_ORDER_LATENCY: player-command=%1 seconds",diag_tickTime - _orderTime];
+[_moved,"native player-squad command starts physical movement within five seconds"] call _assert;
+_playerGroup setVariable ["Vcm_Disable",true];
+[] call VCM_fnc_RadioTick;
+[sentencesEnabled isEqualTo _sentences && {_teammate checkAIFeature "RADIOPROTOCOL"},
+    "player squad opt-out restores original sentence and teammate voice settings"] call _assert;
+enableSentences false;
+_playerGroup setVariable ["Vcm_Disable",false]; [] call VCM_fnc_RadioTick;
+_playerGroup setVariable ["Vcm_Disable",true]; [] call VCM_fnc_RadioTick;
+[!sentencesEnabled,"speech release preserves mission-disabled sentences"] call _assert;
+enableSentences _sentences;
+deleteVehicle _teammate;
 VCM_Debug = false;
 VCM_DEBUGOVERLAY = true;
 VCM_DebugStatusUntil = -1;

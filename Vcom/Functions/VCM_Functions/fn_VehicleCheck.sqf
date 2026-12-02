@@ -1,77 +1,19 @@
-/*
-	Author: Genesis
-
-	Description:
-
-
-	Parameter(s):
-		0: GROUP
-
-	Returns:
-		0: BOOL - Are all units inside of a vehicle?
-*/
-
-params ["_Group"];
-if (!([_Group] call VCM_fnc_GroupEnabled)) exitWith {[false, []]};
-private _Leader = leader _group;
-
-//Are they in a vehicle?
-private _AllInVehicle = true;
-private _VehArr = [];
+/* Track every vehicle whose combat dismount policy this group owns. */
+params ["_group"];
+if (!([_group] call VCM_fnc_GroupEnabled)) exitWith {[false,[]]};
+private _allInVehicle = true;
+private _vehicles = [];
 {
-	private _Veh = objectParent _x;
-	if !(isNull _Veh) then
-	{
-		_VehArr pushBackUnique _Veh;
-	}
-	else
-	{
-		_AllInVehicle = false;
-	}
-} foreach (units _Group);
-
-
-//Once we have a list of all the vehicles, we can now do our thang!
-
-if (count _VehArr > 0) then
+    private _vehicle = objectParent _x;
+    if (isNull _vehicle) then {_allInVehicle = false} else {_vehicles pushBackUnique _vehicle};
+} forEach units _group;
+private _controlled = _vehicles select {local _x && {(crew _x) findIf {[_x] call VCM_fnc_HumanControlled} < 0}};
+{[_x,_group] call VCM_fnc_UnloadControl} forEach ((_group getVariable ["VCM_UnloadVehicles",[]]) - _controlled);
+private _enemy = leader _group call VCM_fnc_ClstEmy;
+private _nearEnemy = !isNull _enemy && {_enemy distance2D leader _group <= VCM_DISEMBARKRANGE};
 {
-	if (VCM_CARGOCHNG) then
-	{
-		{
-			if (local _x) then
-			{
-				private _NE = _leader call VCM_fnc_ClstEmy;
-				if (!isNull _NE && {_NE distance2D _leader <= VCM_DISEMBARKRANGE}) then
-				{
-					_x setUnloadInCombat [true, VCM_TURRETUNLOAD];
-					if (VCM_Debug) then {diag_log format ["VEHICLECHECK: Group can unload! %1",_group];};
-				}
-				else
-				{
-					if (damage _x > 0.2) then
-					{
-						_x setUnloadInCombat [true, VCM_TURRETUNLOAD];
-						if (VCM_Debug) then {diag_log format ["VEHICLECHECK: Group can unload! Damaged vehicle! %1",_group];};
-					}
-					else
-					{
-						_x setUnloadInCombat [false, false];
-						if (VCM_Debug) then {diag_log format ["VEHICLECHECK: Group cant unload! %1",_group];};
-					};
-				};
-			};
-		} foreach _VehArr;
-	}
-	else
-	{
-		//If we only want to impact turrets
-		{
-			if (local _x) then {_x setUnloadInCombat [true, VCM_TURRETUNLOAD]};
-		} foreach _VehArr;
-	};
-};
-
-
-private _Rtrn = [_AllInVehicle,_VehArr];
-
-_Rtrn
+    private _unload = !VCM_CARGOCHNG || {_nearEnemy} || {damage _x > 0.2};
+    [_x,_group,[_unload,_unload && {VCM_TURRETUNLOAD}]] call VCM_fnc_UnloadControl;
+} forEach _controlled;
+_group setVariable ["VCM_UnloadVehicles",_controlled,true];
+[_allInVehicle,_vehicles]
