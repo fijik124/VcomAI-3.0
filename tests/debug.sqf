@@ -23,7 +23,7 @@ VCM_DEBUGOVERLAY = true;
 VCM_DebugStatusUntil = -1;
 [] call VCM_fnc_DebugUI;
 [isNull (uiNamespace getVariable ["VCM_DebugPanel",controlNull]) &&
-    {missionNamespace getVariable ["VCM_DebugDrawID",-1] < 0},"default local preference draws nothing while server debugging is off"] call _assert;
+    {missionNamespace getVariable ["VCM_DebugDrawID",-1] < 0},"enabled overlay draws nothing while server debugging is off"] call _assert;
 VCM_Debug = true;
 VCM_DEBUGINTERVAL = 0.5;
 VCM_DEBUGDISTANCE = 100;
@@ -67,7 +67,7 @@ _camera setPos [4000,4000,8]; sleep 0.3;
 VCM_DEBUGOVERLAY = false;
 [] call VCM_fnc_DebugUI;
 [isNull (uiNamespace getVariable ["VCM_DebugPanel",controlNull]) && {VCM_DebugDrawID < 0} &&
-    {VCM_DebugVisible isEqualTo []},"local opt-out removes the panel, labels and drawing handler"] call _assert;
+    {VCM_DebugVisible isEqualTo []},"server overlay switch removes the panel, labels and drawing handler"] call _assert;
 _camera cameraEffect ["terminate","back"]; camDestroy _camera;
 private _logicGroup = createGroup sideLogic;
 private _curator = _logicGroup createUnit ["ModuleCurator_F",[0,0,0],[],0,"NONE"];
@@ -98,6 +98,21 @@ if (_zeus) then {
     [_returned,"closing Zeus recreates the panel on the gameplay display"] call _assert;
 };
 VCM_Debug = false; VCM_DebugStatusUntil = -1;
+VCM_DEBUGRECORD = true;
+{_x setPosATL (player getPos [20 + _forEachIndex * 3,90])} forEach units _group;
+["10","graphical checklist recorder test"] call VCM_fnc_ChecklistRecord;
+[missionNamespace getVariable ["VCM_ChecklistActive",false],"full recorder runs while server telemetry is disabled"] call _assert;
+VCM_Debug = true;
+_group setVariable ["VCM_NextDebug",-1];
+[_group] call VCM_fnc_DebugPublish;
+private _ownerState = [_group] call VCM_fnc_DebugState;
+[count (_ownerState param [6,[]]) == 4,"owner telemetry includes per-unit checklist evidence"] call _assert;
+VCM_ChecklistNext = -1;
+[] call VCM_fnc_ChecklistRecord;
+VCM_DEBUGRECORD = false;
+[] call VCM_fnc_ChecklistRecord;
+[!(missionNamespace getVariable ["VCM_ChecklistActive",true]),"full recorder stops when its local checkbox is disabled"] call _assert;
+VCM_Debug = false;
 [] call VCM_fnc_DebugUI;
 [isNull (uiNamespace getVariable ["VCM_DebugPanel",controlNull]) && {VCM_DebugDrawID < 0},
     "disabling the main debugger cleans up the panel and Draw3D handler"] call _assert;
@@ -105,5 +120,34 @@ _group setVariable ["Vcm_Disable",true];
 {deleteVehicle _x} forEach units _group;
 deleteGroup _group;
 unassignCurator _curator; deleteVehicle _curator; deleteGroup _logicGroup;
+[!VCM_DEBUGCIVLOG && {VCM_SettingSchema findIf {(_x select 0) == "VCM_DEBUGCIVLOG"} < 0},
+    "civilian RPT recording defaults off and stays local"] call _assert;
+private _civilGroup = createGroup [civilian,true];
+private _civilian = _civilGroup createUnit ["C_man_1",player getPos [20,90],[],0,"NONE"];
+private _lockedGroup = createGroup [civilian,true];
+private _locked = _lockedGroup createUnit ["C_man_1",player getPos [25,90],[],0,"NONE"];
+_locked setVariable ["VCM_NOCIVILIAN",true,true];
+player selectWeapon (primaryWeapon player);
+sleep 2;
+_civilGroup addWaypoint [player getPos [160,90],0];
+VCM_CIVILIANPANIC = 12;
+VCM_CIVILIANFREEZE = 1;
+VCM_DEBUGCIVLOG = true;
+{
+    VCM_CIVILIANS = _x;
+    _civilian setPosATL (player getPos [20,90]);
+    _locked setPosATL (player getPos [25,90]);
+    private _before = time;
+    private _shot = false;
+    for "_attempt" from 1 to 3 do {
+        player forceWeaponFire [currentMuzzle player,"Single"];
+        _shot = [{(missionNamespace getVariable ["VCM_RecordLastShot",-1]) >= _before},2] call _await;
+        if (_shot) exitWith {};
+    };
+    [_shot,format ["player Fired handler starts civilian recording with reactions %1",_x]] call _assert;
+    [{scriptDone (missionNamespace getVariable ["VCM_CivilianRecording",scriptNull])},30] call _await;
+} forEach [true,false];
+VCM_DEBUGCIVLOG = false;
+deleteVehicle _civilian; deleteVehicle _locked; deleteGroup _civilGroup; deleteGroup _lockedGroup;
 diag_log format ["VCM_DEBUG_TEST_DONE: %1 checks, %2 failures",_count,_failures];
 endMission (["END1","LOSER"] select (_failures > 0));

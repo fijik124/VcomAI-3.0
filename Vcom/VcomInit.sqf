@@ -18,6 +18,7 @@ if (hasInterface) then {
             } forEach ([player,remoteControlled player] arrayIntersect [player,remoteControlled player]);
             [] call VCM_fnc_DebugUI;
             [] call VCM_fnc_CuratorUI;
+            [] call VCM_fnc_ChecklistRecord;
             sleep 0.5;
         };
     };
@@ -59,8 +60,10 @@ if (hasInterface) then {
     [] spawn {
         waitUntil {sleep 0.1; !isNull player};
         player addEventHandler ["Fired", {_this call VCM_fnc_HearingAids}];
+        player addEventHandler ["Fired", VCM_fnc_RecordCivilianShot];
         player addEventHandler ["Respawn", {
             (_this select 0) addEventHandler ["Fired", {_this call VCM_fnc_HearingAids}];
+            (_this select 0) addEventHandler ["Fired", VCM_fnc_RecordCivilianShot];
         }];
     };
 };

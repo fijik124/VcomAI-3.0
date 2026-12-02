@@ -49,6 +49,7 @@ VCM_ADVANCEDMOVEMENT = false;
 VCM_StealVeh = false;
 VCM_FRMCHANGE = false;
 VCM_ARTYENABLE = false;
+{[_x,true,2,"server"] call CBA_settings_fnc_set} forEach ["VCM_Debug","VCM_DEBUGOVERLAY"];
 private _jipDoctrineGroup = createGroup [west,true];
 _jipDoctrineGroup setVariable ["VCM_NOAUTOTACTICS",true,true];
 private _jipDoctrineUnit = _jipDoctrineGroup createUnit ["B_Soldier_F",[9000,9000,0],[],0,"NONE"];
@@ -77,6 +78,8 @@ if (VCM_TestAddonChecks isNotEqualTo []) then {
         "first HC loads every addon module and its functions"] call _assert;
 };
 [(_joined select 2) isEqualTo _initialSettings, "JIP receives server side and skill arrays"] call _assert;
+[["VCM_Debug",true] in (_joined select 2) && {["VCM_DEBUGOVERLAY",true] in (_joined select 2)},
+    "JIP keeps server debugging enabled despite disabled client preferences"] call _assert;
 private _forgedKey = format ["%1:forged", _first];
 [{!isNil {VCM_MP_Reports get _forgedKey}}, 10] call _await;
 [VCM_MP_Reports getOrDefault [_forgedKey, false], "client-originated settings RPC is rejected"] call _assert;
@@ -91,6 +94,15 @@ sleep 2;
 private _updatedSettings = call VCM_fnc_SettingsSnapshot;
 private _updated = [_first, "updated"] call _probe;
 [count _updated > 0 && {(_updated select 2) isEqualTo _updatedSettings}, "live settings changes reach existing headless client"] call _assert;
+{
+    private _enabled = _x;
+    {[_x,_enabled,2,"server"] call CBA_settings_fnc_set} forEach ["VCM_Debug","VCM_DEBUGOVERLAY"];
+    sleep 2;
+    private _debug = [_first,format ["debug-%1",_enabled]] call _probe;
+    [count _debug > 0 && {["VCM_Debug",_enabled] in (_debug select 2)} &&
+        {["VCM_DEBUGOVERLAY",_enabled] in (_debug select 2)},
+        format ["server debugger switch %1 reaches connected client",_enabled]] call _assert;
+} forEach [false,true];
 diag_log "VCM_MP_SECOND_READY";
 _connected = [{count (call _owners) >= 2}, 75] call _await;
 [_connected, "second headless client joins later"] call _assert;
@@ -104,8 +116,17 @@ if (VCM_TestAddonChecks isNotEqualTo []) then {
         "second HC loads every addon module and its functions"] call _assert;
 };
 [(_joined select 2) isEqualTo _updatedSettings, "later join receives current settings rather than defaults"] call _assert;
+{
+    [_jipDoctrineGroup,_x,"muted AI ownership transfer"] call _transfer;
+    private _voice = [_x,format ["voice-%1",_x],[_jipDoctrineGroup]] call _probe;
+    private _voiceUnits = ((_voice param [3,[]]) param [0,[]]) param [5,[]];
+    [count _voiceUnits == 1 && {!((_voiceUnits select 0) select 18)},
+        "AI radio speech remains disabled after ownership transfer"] call _assert;
+} forEach [_first,2];
 [objNull,"resetGroup","",[_jipDoctrineGroup],getPosATL _jipDoctrineUnit,0,10] call VCM_fnc_CommanderOrder;
 _jipDoctrineGroup setVariable ["Vcm_Disable",true,true];
+sleep 2;
+[_jipDoctrineUnit checkAIFeature "RADIOPROTOCOL","disabling VCOM restores voice after headless-client handoff"] call _assert;
 deleteVehicle _jipDoctrineUnit; deleteGroup _jipDoctrineGroup;
 
 if (missionNamespace getVariable ["VCM_MP_ReactionsOnly",false]) exitWith {

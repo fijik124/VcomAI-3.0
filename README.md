@@ -25,6 +25,10 @@ Version 3.8.0 adds autonomous counter-flanking, recon observation/reporting, nig
 
 Civilian flight/prone freezing and broken-squad surrender are enabled by default. Configure them under **19 Civilian Reactions** and **20 Surrender** in CBA Addon Options. Surrendered troops drop equipped firearms with attachments and loaded ammunition when weapon dropping is enabled. ACE Captives handles surrender and handcuffing when available. See [FEATURES.md](FEATURES.md) for thresholds, mission opt-outs and cleanup behavior.
 
+To record civilian checklist evidence, enable **Record civilian checklist to client RPT** in your local **18 Debugger and Telemetry** options. Follow the [single-shot test and RPT reading guide](IN_GAME_CHECKLIST.md#record-the-civilian-check-on-a-player-client).
+
+For the complete checklist, enable **Record full checklist to client RPT** locally and **Enable AI debugger and telemetry** on the server. The [full recording guide](IN_GAME_CHECKLIST.md#full-client-recording-for-all-checklist-scenarios) explains scenario labels, captured evidence and review limits.
+
 User-reported in-game testing is **done for 10 of 24 checks**: CBA grouping, debugger activation/panel/inspection/Zeus camera/display transitions, firing safety, vehicles/convoys, cancellation/player control, and multiplayer/endurance. Completed checks retain `true` in [TEST_RESULTS.md](TEST_RESULTS.md); the 14 waiting checks remain `false` in [IN_GAME_CHECKLIST.md](IN_GAME_CHECKLIST.md).
 
 Build and package with Node.js, PowerShell and the `hemtt` command on PATH:
@@ -42,7 +46,7 @@ node tools/build-release.mjs
 ./tools/package-upload.ps1
 ```
 
-Version 3.6.0 adds full mapped room search with geometry sampling, floor and door routes, doorway stacking, observed coverage and partial-search reports. Native indoor movement retains its mission-enabled FSM. The debugger displays chosen actions and reasons, native commands, intended destinations, planned CQB routes, room coverage and live door states. CBA exposes search limits and observation timing alongside existing controls. To inspect AI, enable the server's **Enable AI debugger and telemetry** setting and the player's **Debugger: show panel and 3D overlay** setting under **VCOM Edited by Fijik > 18 Debugger and Telemetry**. Server debugging defaults off; the local view defaults on, while existing saved false values remain off.
+Version 3.6.0 adds full mapped room search with geometry sampling, floor and door routes, doorway stacking, observed coverage and partial-search reports. Native indoor movement retains its mission-enabled FSM. The debugger displays chosen actions and reasons, native commands, intended destinations, planned CQB routes, room coverage and live door states. CBA exposes search limits and observation timing alongside existing controls. To inspect AI, enable **Enable AI debugger and telemetry** and **Debugger: show panel and 3D overlay** on the **Server** tab under **VCOM Edited by Fijik > 18 Debugger and Telemetry**. Both switches follow the server for all players and later joiners, overriding saved client preferences. Telemetry defaults off and panel visibility defaults on.
 
 Native test runners find the installed Steam Workshop CBA/ACE folders automatically, or accept explicit paths through `-Mods`. The `dependencies` suite deliberately omits automatic mod loading to check failed startup.
 

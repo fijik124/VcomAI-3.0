@@ -1,6 +1,11 @@
 /* Restore only VCOM-owned state when binding, disabling or handing an AI to a human. */
 params ["_unit"];
 if (!local _unit) exitWith {};
+private _radio = _unit getVariable "VCM_RadioProtocol";
+if (!isNil "_radio") then {
+    if (_radio) then {_unit enableAI "RADIOPROTOCOL"} else {_unit disableAI "RADIOPROTOCOL"};
+    _unit setVariable ["VCM_RadioProtocol",nil,true];
+};
 [_unit] call VCM_fnc_CivilianRelease;
 [_unit] call VCM_fnc_SurrenderRelease;
 [_unit] call VCM_fnc_ReconRelease;

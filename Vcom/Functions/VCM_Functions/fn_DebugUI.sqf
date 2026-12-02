@@ -11,7 +11,7 @@ if (!VCM_DEBUGOVERLAY || {!VCM_Debug}) exitWith {
     VCM_DebugVisible = [];
     VCM_DebugLines = []; VCM_DebugMarkers = [];
     private _status = if (VCM_DEBUGOVERLAY && {diag_tickTime < (missionNamespace getVariable ["VCM_DebugStatusUntil",-1])}) then {
-        "<t color='#55ccff'>VCOM AI debugger</t><br/>Enable <t color='#ffcc55'>Enable AI debugger and telemetry</t> in server/mission Addon Options, under 18 Debugger and Telemetry."
+        "<t color='#55ccff'>VCOM AI debugger</t><br/>Server operator: log in as admin, open Addon Options > Server > 18 Debugger and Telemetry, and turn on <t color='#ffcc55'>Enable AI debugger and telemetry</t>. The Client tab follows the server setting."
     } else {""};
     [_status] call VCM_fnc_DebugPanel;
 };

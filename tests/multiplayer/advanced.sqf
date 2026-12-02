@@ -43,7 +43,8 @@ private _telemetry = [{_groups findIf {
 [_telemetry,"debugger receives correctly owned bounded telemetry from server and both HCs"] call _assert;
 private _intent = [{_groups findIf {
     private _snapshot = _x getVariable ["VCM_DebugState",[]];
-    count _snapshot != 6 || {count (_snapshot select 2) != 4} || {(_snapshot select 1) isEqualTo []}
+    count _snapshot != 7 || {count (_snapshot select 2) != 4} || {count (_snapshot select 6) != 4} ||
+        {(_snapshot select 1) isEqualTo []}
 } < 0},5] call _await;
 [_intent,"debugger receives native command rows and recorded decision reasons from all three owners"] call _assert;
 {private _order = _x addWaypoint [[14900,14900,0],0]; _order setWaypointName "MP_COORD_ABORT"} forEach _groups;

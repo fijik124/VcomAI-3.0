@@ -12,14 +12,17 @@ private _bound = _group getVariable ["VCM_BoundUnits", []];
         {_unit removeEventHandler _x} forEach (_saved select 1);
         _unit setVariable ["VCM_Handlers", nil];
     };
-} forEach (_bound select {group _x != _group || {isPlayer _x} || {!local _x} || {!alive _x}});
-_bound = _bound select {group _x == _group && {!isPlayer _x} && {local _x} && {alive _x}};
+} forEach (_bound select {group _x != _group || {[_x] call VCM_fnc_HumanControlled} || {!local _x} || {!alive _x}});
+_bound = _bound select {group _x == _group && {!([_x] call VCM_fnc_HumanControlled)} && {local _x} && {alive _x}};
 {
     private _unit = _x;
-    if (local _unit && {alive _unit} && {!isPlayer _unit} && {!(_unit in _bound)}) then {
+    if (local _unit && {alive _unit} && {!([_unit] call VCM_fnc_HumanControlled)} && {!(_unit in _bound)}) then {
         // A joined unit may still carry this machine's previous group's handlers.
         private _previous = _unit getVariable ["VCM_Handlers", [[], []]];
         [_unit] call VCM_fnc_ReleaseUnitState;
+        // Preserve mission voice settings across cleanup and headless-client transfers.
+        _unit setVariable ["VCM_RadioProtocol",_unit checkAIFeature "RADIOPROTOCOL",true];
+        _unit disableAI "RADIOPROTOCOL";
         private _taskKey = _unit getVariable ["VCM_TaskKey",[]];
         if (_taskKey isNotEqualTo []) then {[_unit,_taskKey] call VCM_fnc_ReleaseTacticalUnit};
         {_unit removeEventHandler _x} forEach (_previous select 1);

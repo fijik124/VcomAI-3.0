@@ -1,6 +1,8 @@
 if (isServer || {hasInterface}) exitWith {};
 waitUntil {sleep 0.1; !isNull player && {missionNamespace getVariable ["VCM_SettingsReady", false]} &&
     {missionNamespace getVariable ["VCM_Started", false]} && {missionNamespace getVariable ["VCM_CBARegistered",false]}};
+// Reproduce a saved client opt-out and a later CBA refresh after the server snapshot.
+{[_x,false,0,"client"] call CBA_settings_fnc_set} forEach ["VCM_Debug","VCM_DEBUGOVERLAY"];
 sleep 2;
 ["joined"] call VCM_test_fnc_Probe;
 // Attempt an actual forged settings RPC. The product receiver must reject HC-originated data.

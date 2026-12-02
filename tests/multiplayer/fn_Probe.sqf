@@ -11,7 +11,7 @@ private _states = _groups apply {
                 _x getVariable ["VCM_StoredGrenades",[]],magazines _x,_x checkAIFeature "FIREWEAPON",
                 _x getVariable ["VCM_TaskKey",[]],_x checkAIFeature "TARGET",_x checkAIFeature "FSM",
                 _x getVariable ["VCM_CivilianState",[]],_x getVariable ["VCM_SurrenderState",[]],
-                unitPos _x,getForcedSpeed _x,captive _x,_x checkAIFeature "AUTOTARGET"]
+                unitPos _x,getForcedSpeed _x,captive _x,_x checkAIFeature "AUTOTARGET",_x checkAIFeature "RADIOPROTOCOL"]
         },[_group getVariable ["VCM_Doctrine","default"],_group getVariable ["VCM_Objective",[]],
             _group getVariable ["VCM_ObjectiveContext",[]],_group getVariable ["VCM_DangerMemory",[]],
             (units _group) apply {[_x getVariable ["VCM_ReconROE",[]],_x getVariable ["VCM_NightState",[]],_x checkAIFeature "LIGHTS"]}]]

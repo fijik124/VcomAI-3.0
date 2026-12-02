@@ -6,9 +6,9 @@ private _queue = {
     params ["_name","_type","_title","_group","_value","_global",["_callback",{}]];
     if (_name in ["VCM_Debug","VCM_DEBUGOVERLAY"]) then {
         private _tooltip = if (_name == "VCM_Debug") then {
-            "Publishes AI decisions and native state from every AI owner. Clients with the local panel/overlay option enabled can inspect squads in gameplay and Zeus."
+            "Server operator: log in as admin and use the Server tab to switch telemetry on or off during the mission. The server controls both telemetry and panel visibility for all players, including later joiners."
         } else {
-            "Shows the debugger panel, labels and routes in gameplay and Zeus. Enable AI debugger and telemetry in server/mission settings first. This preference is local; saved false values remain off."
+            "Server-controlled panel, labels and routes in gameplay and Zeus. Also enable AI debugger and telemetry on the Server tab. Saved client preferences cannot turn this off."
         };
         _title = [_title,_tooltip];
         _callback = {
@@ -97,4 +97,9 @@ private _order = [];
 } forEach _settings;
 _order sort true;
 {(_settings select (_x select 3)) call CBA_fnc_addSetting} forEach _order;
+// The server owns telemetry and visibility even when mission or client presets disagree.
+if (isServer) then {
+    {[_x,[_x,"server"] call CBA_settings_fnc_get,2,"server"] call CBA_settings_fnc_set}
+        forEach ["VCM_Debug","VCM_DEBUGOVERLAY"];
+};
 diag_log "VCOM: Registered CBA settings";

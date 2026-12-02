@@ -3,8 +3,20 @@ params ["_group"];
 if (!VCM_Debug || {!local _group}) exitWith {[]};
 private _rows = [];
 private _route = [];
+private _evidence = [];
 {
     private _unit = _x;
+    _evidence pushBack [netId _unit,[
+        ["position",getPosATL _unit],["stance",stance _unit],["speed",speed _unit],
+        ["ai",["PATH","MOVE","FSM","TARGET","AUTOTARGET","AUTOCOMBAT","WEAPONAIM","FIREWEAPON"] apply {[_x,_unit checkAIFeature _x]}],
+        ["role",_unit getVariable ["VCM_TaskRole",[]]],["bound",_unit getVariable ["VCM_DebugBoundRole",[]]],
+        ["fireLock",_unit getVariable ["VCM_FireLock",[]]],["attachedTo",netId attachedTo _unit],
+        ["lifeState",lifeState _unit],["unconscious",_unit getVariable ["ACE_isUnconscious",false]],
+        ["night",_unit getVariable ["VCM_NightState",[]]],["weapons",weaponsItems _unit],
+        ["lights",[_unit isFlashlightOn primaryWeapon _unit,_unit isIRLaserOn primaryWeapon _unit]],
+        ["storedGrenades",_unit getVariable ["VCM_StoredGrenades",[]]],
+        ["magazines",magazinesAmmoFull _unit]
+    ]];
     private _command = currentCommand _unit;
     private _moving = _unit getVariable ["VCM_MoveKey",[]] isNotEqualTo [] || {_command == "MOVE"};
     private _goal = if (_moving) then {(expectedDestination _unit) select 0} else {[]};
@@ -48,4 +60,4 @@ if (count _progress >= 11) then {
         } forEach ((_layout select 4) select [0,48]);
     };
 };
-[time,_group getVariable ["VCM_DebugDecision",[]],_rows,_route,_rooms,_doors]
+[time,_group getVariable ["VCM_DebugDecision",[]],_rows,_route,_rooms,_doors,_evidence]

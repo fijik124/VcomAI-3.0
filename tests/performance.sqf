@@ -1,5 +1,6 @@
 /* Repeatable 128-unit combat load. Run separately with VCOM enabled and disabled. */
-Vcm_ActivateAI = VCM_PerfEnabled;
+// Capture original feature states before the scanner can bind partially spawned groups.
+Vcm_ActivateAI = false;
 private _groups = [];
 private _units = [];
 private _features = [];
@@ -16,7 +17,7 @@ private _features = [];
             _unit allowDamage false;
             _unit setDir ([90,270] select _east);
             _units pushBack _unit;
-            _features pushBack (["PATH","TARGET","AUTOTARGET","AUTOCOMBAT","FSM","FIREWEAPON"] apply {_unit checkAIFeature _x});
+            _features pushBack (["PATH","TARGET","AUTOTARGET","AUTOCOMBAT","FSM","FIREWEAPON","RADIOPROTOCOL"] apply {_unit checkAIFeature _x});
         };
         _group setCombatMode "YELLOW";
         _group setBehaviour "COMBAT";
@@ -27,6 +28,7 @@ private _features = [];
     private _opponent = _groups select ((_forEachIndex + 8) mod 16);
     _x reveal [leader _opponent,4];
 } forEach _groups;
+Vcm_ActivateAI = VCM_PerfEnabled;
 sleep 15;
 private _started = diag_tickTime;
 private _samples = [];
@@ -52,7 +54,11 @@ sleep 2;
 private _restored = true;
 {
     private _unit = _x;
-    if !(((["PATH","TARGET","AUTOTARGET","AUTOCOMBAT","FSM","FIREWEAPON"] apply {_unit checkAIFeature _x})) isEqualTo (_features select _forEachIndex)) then {_restored = false};
+    private _actual = ["PATH","TARGET","AUTOTARGET","AUTOCOMBAT","FSM","FIREWEAPON","RADIOPROTOCOL"] apply {_unit checkAIFeature _x};
+    if !(_actual isEqualTo (_features select _forEachIndex)) then {
+        _restored = false;
+        diag_log format ["VCM_PERF_RESTORE: unit=%1 expected=%2 actual=%3 radio=%4",_unit,_features select _forEachIndex,_actual,_unit getVariable ["VCM_RadioProtocol",[]]];
+    };
 } forEach _units;
 [_restored, "performance load restores every owned native AI feature"] call _assert;
 {deleteVehicle _x} forEach _units;

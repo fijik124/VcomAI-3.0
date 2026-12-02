@@ -19,6 +19,8 @@ class VCOM
 		class InitSettings { preInit = 1; };
 		class CivilianEligible {};
 		class CivilianDanger {};
+		class CivilianHearingRange {};
+		class RecordCivilianShot {};
 		class CivilianTick {};
 		class CivilianRelease {};
 		class SurrenderPlan {};
@@ -53,6 +55,7 @@ class VCOM
 		class DebugState {};
 		class DebugPublish {};
 		class DebugUI {};
+		class ChecklistRecord {};
 		class DebugPanel {};
 		class PlanBudget {};
 		class RecoveryPosition {};

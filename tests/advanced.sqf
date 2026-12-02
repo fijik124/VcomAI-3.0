@@ -1,4 +1,24 @@
 /* Native acceptance for 3.5 controls, bounded telemetry and physical feature safeguards. */
+// Bind and release without starting a controller, so lifecycle checks cannot race the scanner.
+private _voiceGroup = createGroup [west,true];
+_voiceGroup setVariable ["Vcm_Disable",true];
+_voiceGroup setVariable ["VCM_RunId",[clientOwner,-1]];
+private _voiceUnit = _voiceGroup createUnit ["B_Soldier_F",[11000,11000,0],[],0,"NONE"];
+{
+    if (_x) then {_voiceUnit enableAI "RADIOPROTOCOL"} else {_voiceUnit disableAI "RADIOPROTOCOL"};
+    private _native = ["PATH","TARGET","AUTOTARGET","FSM","FIREWEAPON"] apply {_voiceUnit checkAIFeature _x};
+    [_voiceGroup] call VCM_fnc_BindUnits;
+    [!(_voiceUnit checkAIFeature "RADIOPROTOCOL"),"binding AI disables native radio speech"] call _assert;
+    [_voiceGroup] call VCM_fnc_BindUnits;
+    [_voiceUnit getVariable "VCM_RadioProtocol" isEqualTo _x,"repeated binding preserves the original voice state"] call _assert;
+    [_voiceGroup,[clientOwner,-1]] call VCM_fnc_CleanupGroup;
+    [_voiceUnit checkAIFeature "RADIOPROTOCOL" isEqualTo _x && {isNil {_voiceUnit getVariable "VCM_RadioProtocol"}},
+        "cleanup restores the original voice state, including mission-muted AI"] call _assert;
+    [_native isEqualTo (["PATH","TARGET","AUTOTARGET","FSM","FIREWEAPON"] apply {_voiceUnit checkAIFeature _x}),
+        "muting speech preserves movement, targeting, FSM and firing"] call _assert;
+    _voiceGroup setVariable ["VCM_RunId",[clientOwner,-1]];
+} forEach [true,false];
+deleteVehicle _voiceUnit; deleteGroup _voiceGroup;
 diag_log format ["VCM_ADVANCED_ENV: %1 CBA registered=%2 ACE Medical=%3",productVersion,missionNamespace getVariable ["VCM_CBARegistered",false],isClass (configFile >> "CfgPatches" >> "ace_medical")];
 VCM_ADVANCEDMOVEMENT = false;
 VCM_FIREMOVEMENT = false;
@@ -11,7 +31,7 @@ private _names = _descriptors apply {_x select 0};
     private _name = _x select 0;
     VCM_SettingSchema findIf {(_x select 0) == _name} < 0
 } < 0,"all global feature controls enter the synchronized settings schema"] call _assert;
-[VCM_SettingSchema findIf {(_x select 0) == "VCM_DEBUGOVERLAY"} < 0,"local debugger preference stays outside server snapshots"] call _assert;
+[VCM_SettingSchema findIf {(_x select 0) == "VCM_DEBUGOVERLAY"} >= 0,"debugger visibility is included in server snapshots"] call _assert;
 private _snapshot = [] call VCM_fnc_SettingsSnapshot;
 [_snapshot call {[_this] call VCM_fnc_ValidateSettings},"extended settings snapshot validates"] call _assert;
 private _bad = +_snapshot;
@@ -26,6 +46,23 @@ private _budgetDefault = ["VCM_BUDGETMS","default"] call CBA_settings_fnc_get;
 [!isNil "_budgetDefault" && {_budgetDefault isEqualType 0},"CBA planning budget is numeric"] call _assert;
 [["VCM_CASEVAC","default"] call CBA_settings_fnc_get isEqualTo false,"AI evacuation stays disabled by default with ACE Medical"] call _assert;
 [isNil {["VCM_ACECASEVAC","default"] call CBA_settings_fnc_get},"obsolete ACE compatibility switch is not registered"] call _assert;
+{
+    private _name = _x;
+    private _serverValue = [_name,"server"] call CBA_settings_fnc_get;
+    private _serverPriority = [_name,"server"] call CBA_settings_fnc_priority;
+    private _missionValue = [_name,"mission"] call CBA_settings_fnc_get;
+    private _missionPriority = [_name,"mission"] call CBA_settings_fnc_priority;
+    [_serverPriority == 2,format ["%1 defaults to server authority over mission presets",_name]] call _assert;
+    {
+        [_name,!_x,1,"mission"] call CBA_settings_fnc_set;
+        [_name,_x,_serverPriority,"server"] call CBA_settings_fnc_set;
+        sleep 0.1;
+        [missionNamespace getVariable _name isEqualTo _x,format ["server operator can switch %1 to %2 through CBA",_name,_x]] call _assert;
+        [[_name,_x] in ([] call VCM_fnc_SettingsSnapshot),"server debugger choice enters synchronized settings"] call _assert;
+    } forEach [true,false,true];
+    [_name,_missionValue,_missionPriority,"mission"] call CBA_settings_fnc_set;
+    [_name,_serverValue,_serverPriority,"server"] call CBA_settings_fnc_set;
+} forEach ["VCM_Debug","VCM_DEBUGOVERLAY"];
 private _group = createGroup [west,true];
 _group setVariable ["VCM_NOAUTOTACTICS",true];
 _group setVariable ["VCM_Skilldisable",true];
@@ -55,7 +92,8 @@ private _info = _group getVariable ["VCM_DebugInfo",[]];
 [count _info == 10 && {_info select 0 == clientOwner} && {_info select 1 > 0} && {count (_info select 7) <= 5},"debugger publishes owner FPS task timing and bounded history"] call _assert;
 [(_group getVariable ["VCM_DebugCounters",createHashMap]) getOrDefault ["native-test",0] == 9,"debugger counts actual emitted events"] call _assert;
 private _state = _group getVariable ["VCM_DebugState",[]];
-[count _state == 6 && {count (_state select 2) == count _units},"owner publishes current native commands and bounded per-unit intent"] call _assert;
+[count _state == 7 && {count (_state select 2) == count _units} && {count (_state select 6) == count _units},
+    "owner publishes current native commands, bounded per-unit intent and checklist evidence"] call _assert;
 [_group,"inspect","Native diagnostic decision",[12010,12000,0],[12050,12000,0]] call VCM_fnc_DebugDecision;
 _group setVariable ["VCM_NextDebug",-1]; [_group] call VCM_fnc_DebugPublish;
 _state = _group getVariable ["VCM_DebugState",[]];
