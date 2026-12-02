@@ -1,10 +1,8 @@
 if (missionNamespace getVariable ["VCM_Started", false]) exitWith {};
 if (!([] call VCM_fnc_InitSettings)) exitWith {};
 VCM_Started = true;
-// Addon preInit can run before CBA recreates its event namespace. Poll readiness so
-// startup also works after the initialized event has already fired on a joining client.
+// Settings are already registered; wait for CBA to apply them before starting AI.
 waitUntil {sleep 0.05; missionNamespace getVariable ["cba_settings_ready",false]};
-[] call VCM_fnc_CBASettings;
 if (isServer) then {VCM_ServerReady = true; [] spawn VCM_fnc_IRCHECK};
 if (hasInterface) then {
     // Keep the local panel and human-state cleanup alive while a client awaits server settings.

@@ -2,6 +2,10 @@
 
 ## CBA debugger controls (December 2, 2026)
 
+All 117 CBA options now use explicit `CBA_fnc_addSetting` calls instead of a descriptor loop and sorted registration queue. Existing setting names, checkbox/slider/list types, defaults, ranges and global/local flags are retained. The debugger and overlay each have their own UI callback. Registration now runs from settings preInit, after startup defaults are loaded, rather than waiting for the scheduled AI runtime and CBA's ready flag. AI startup still waits for CBA to apply the registered settings.
+
+Startup logs `VCOM: CBA checkbox types` with the machine's server flag, owner and the actual types for `VCM_Debug`, `VCM_DEBUGCIVLOG` and `VCM_DEBUGRECORD`. Successful registration reports `CHECKBOX` for all three and `registered=true`. A mismatched definition leaves initialization incomplete and prevents AI startup. Restart the mission after updating the addon; the running mission does not reload PBO code.
+
 VCOM no longer forces **Overwrite Mission** for `VCM_Debug` and `VCM_DEBUGOVERLAY` at startup. Both remain global CBA settings, with saved values and priorities managed by CBA. Logged-in administrators can change their value checkboxes under **Addon Options > Server > VCOM Edited by Fijik** and press **OK**. Enable **Overwrite Mission** there when the server should take precedence over a mission preset.
 
 ## Maintenance and order responsiveness (December 2, 2026)

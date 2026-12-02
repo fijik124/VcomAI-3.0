@@ -1,4 +1,5 @@
-/* Shared descriptors: name, CBA type, title, default, minimum, maximum, decimals, global, CBA subcategory. */
+/* Runtime descriptors for defaults, synchronization and validation; keep aligned with explicit fn_CBASettings registrations.
+   name, CBA type, title, default, minimum, maximum, decimals, global, CBA subcategory. */
 [
     ["VCM_CIVILIANS","CHECKBOX","Civilian flight and prone freezing",true,0,1,0,true,"19 Civilian Reactions"],
     ["VCM_CIVILIANRANGE","SLIDER","Civilian gunfire hearing range (meters)",150,25,400,0,true,"19 Civilian Reactions"],

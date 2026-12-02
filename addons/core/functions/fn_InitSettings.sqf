@@ -8,7 +8,6 @@ if (_missing isNotEqualTo []) exitWith {
     diag_log format ["VCOM ERROR: Required addons missing: %1. Load CBA_A3 and ACE, including ACE Medical, on every machine. VCOM will not start.", _missing];
     false
 };
-VCM_SettingsInitialized = true;
 [] call compile preprocessFileLineNumbers "addons\core\settings\VcomAI_DefaultSettings.sqf";
 [] call Vcm_Settings;
 // New controls use the shared descriptors even when an older advanced userconfig is retained.
@@ -51,5 +50,7 @@ if (isServer && {isFilePatchingEnabled}) then {
         [] call Vcm_Settings;
     };
 };
-VCM_SettingsReady = isServer;
-true
+// Register in preInit so CBA can apply and synchronize values during its initialization.
+VCM_SettingsInitialized = [] call VCM_fnc_CBASettings;
+VCM_SettingsReady = isServer && {VCM_SettingsInitialized};
+VCM_SettingsInitialized

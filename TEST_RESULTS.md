@@ -1,5 +1,17 @@
 # VCOM 3.8.0 completed in-game verification
 
+## CBA preInit registration — December 2, 2026
+
+Following continued rejection reports, moved explicit registrations from scheduled AI startup into settings preInit and removed the registration-time `cba_settings_ready` gate. The runtime still waits for CBA readiness. Added a startup check and log of the three reported checkbox definitions, including server/client identity; initialization completes only when all three definitions are checkboxes.
+
+Build only: **168 SQF files compiled; eight signed PBOs produced**. This addresses the registration timing dependency. It does not establish that timing caused the user's reported rejection. No validation or native test suites were run for this change; live-server confirmation remains pending.
+
+## Explicit CBA registrations — December 2, 2026
+
+Replaced the registration loops, queue and runtime sorting with **117 explicit CBA calls** in `addons/core/functions/fn_CBASettings.sqf`. The three reported settings (`VCM_Debug`, `VCM_DEBUGCIVLOG`, `VCM_DEBUGRECORD`) are explicit checkboxes. Preserved setting names, types, defaults, ranges, display grouping, synchronization flags, custom side lists and UI callbacks. The completion flag now follows the registrations.
+
+Build only: **168 SQF files compiled; eight signed PBOs produced**. No validation or native test suites were run, as requested. This rewrite has not been verified to resolve the reported live-server rejection.
+
 ## Source module layout — December 2, 2026
 
 Moved sources into `addons/core`, `squad`, `vehicles`, `safety`, `support`, `medical`, `equipment` and `main`, matching the built PBOs. Updated module registrations, mission entry points, build paths and test preparation paths. The release build compiled **168 SQF files** and produced **eight signed PBOs**. No validation or runtime test suites were run for this reorganization, as requested; the historical results below predate it.
