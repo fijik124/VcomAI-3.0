@@ -7,19 +7,17 @@ import { root, project, virtualRoot, moduleLayout } from './addon-project.mjs';
 
 const stage = path.join(root,'build/addon');
 const upload = path.join(root,'build/upload');
-const {source,files,declarations} = moduleLayout();
+const {source,files} = moduleLayout();
 // Remove only this script's generated build tree, never a source or game-install directory.
 assert.equal(path.dirname(stage),path.join(root,'build'));
 fs.rmSync(stage,{recursive:true,force:true});
 fs.mkdirSync(path.join(stage,'.hemtt'),{recursive:true});
-const resources = new Map([
-  ['Vcom\\Functions\\VcomAI_DefaultSettings.sqf',`${virtualRoot('core')}\\settings\\VcomAI_DefaultSettings.sqf`],
-  ['Vcom\\FSMS\\fn_SQUADBEH.fsm',`${virtualRoot('squad')}\\fsm\\fn_SQUADBEH.fsm`],
-]);
+const resources = new Map(project.modules.map(module =>
+  [`addons\\${module.id}\\`,`${virtualRoot(module.id)}\\`]));
 function copyCode(from,to) {
   let text = fs.readFileSync(from,'utf8');
   for (const [legacy,destination] of resources) text = text.replaceAll(legacy,destination);
-  assert.ok(!/\bVcom\\/i.test(text),`Unmapped mission-relative resource in ${from}`);
+  assert.ok(!/(?<!\\)\baddons\\/i.test(text),`Unmapped mission-relative resource in ${from}`);
   fs.mkdirSync(path.dirname(to),{recursive:true});
   fs.writeFileSync(to,text);
 }
@@ -30,30 +28,20 @@ for (const module of project.modules) {
   const addon = path.join(stage,'addons',module.id);
   fs.mkdirSync(addon,{recursive:true});
   fs.writeFileSync(path.join(addon,'$PBOPREFIX$'),`z\\${project.prefix}\\addons\\${module.id}`);
-  const registered = [];
+  copyCode(path.join(source,module.id,'cfgFunctions.hpp'),path.join(addon,'cfgFunctions.hpp'));
   for (const name of module.functions) {
     const key = name.toLowerCase();
-    copyCode(path.join(source,files.get(key)),path.join(addon,'functions',files.get(key)));
-    if (declarations.has(key)) {
-      const declaration = declarations.get(key);
-      registered.push(`class ${declaration.name} { ${declaration.body} };`);
-    }
+    copyCode(path.join(source,files.get(key)),path.join(addon,'functions',path.basename(files.get(key))));
   }
-  let extra = '';
   if (module.id === 'core') {
-    copyCode(path.join(root,'Vcom/VcomInit.sqf'),path.join(addon,'VcomInit.sqf'));
-    copyCode(path.join(root,'Vcom/Functions/VcomAI_DefaultSettings.sqf'),path.join(addon,'settings/VcomAI_DefaultSettings.sqf'));
+    copyCode(path.join(source,'core/VcomInit.sqf'),path.join(addon,'VcomInit.sqf'));
+    copyCode(path.join(source,'core/settings/VcomAI_DefaultSettings.sqf'),path.join(addon,'settings/VcomAI_DefaultSettings.sqf'));
   }
   if (module.id === 'squad') {
-    copyCode(path.join(root,'Vcom/FSMS/fn_SQUADBEH.fsm'),path.join(addon,'fsm/fn_SQUADBEH.fsm'));
-    extra = `class FSM { file="${virtualRoot('squad')}\\fsm"; class SQUADBEH { ext=".fsm"; }; };`;
+    copyCode(path.join(source,'squad/fsm/fn_SQUADBEH.fsm'),path.join(addon,'fsm/fn_SQUADBEH.fsm'));
   }
   if (module.id === 'main') {
-    fs.copyFileSync(path.join(root,'Vcom/modules.hpp'),path.join(addon,'modules.hpp'));
-    fs.mkdirSync(path.join(addon,'functions'),{recursive:true});
-    fs.writeFileSync(path.join(addon,'functions/fn_AddonStart.sqf'),
-      `if (!is3DEN) then {[] execVM "${virtualRoot('core')}\\VcomInit.sqf"};\n`);
-    registered.push('class AddonStart { postInit=1; };');
+    fs.copyFileSync(path.join(source,'main/modules.hpp'),path.join(addon,'modules.hpp'));
   }
   const required = module.id === 'main'
     ? project.modules.filter(item => item.id !== 'main').map(item => `${project.prefix}_${item.id}`)
@@ -64,8 +52,7 @@ for (const module of project.modules) {
  units[]={${(module.units || []).map(name => `"${name}"`).join(',')}}; weapons[]={}; version="${project.version}"; };
 };
 class CfgFunctions { class VCOM { tag="VCM";
- class ${module.category} { file="${virtualRoot(module.id)}\\functions"; ${registered.join('\n')} };
- ${extra}
+ #include "cfgFunctions.hpp"
 }; };
 ${module.id === 'core' ? `class CfgRemoteExec { class Functions { ${remoteFunctions.join('\n')} }; };` : ''}
 ${module.id === 'main' ? '#include "modules.hpp"' : ''}

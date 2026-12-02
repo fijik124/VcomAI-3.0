@@ -1,6 +1,6 @@
 class CfgFunctions
 {
-	#include "vcom\cfgFunctions.hpp"
+	#include "cfgFunctions.hpp"
 };
 
 

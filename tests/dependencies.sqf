@@ -4,7 +4,7 @@ private _missing = ["cba_main","cba_settings","ace_main","ace_medical","ace_medi
 };
 [_missing isNotEqualTo [],"negative startup fixture omits a required dependency"] call _assert;
 [!([] call VCM_fnc_InitSettings),"settings initialization rejects missing dependencies"] call _assert;
-private _startup = [] execVM "Vcom\VcomInit.sqf";
+private _startup = [] execVM "addons\core\VcomInit.sqf";
 sleep 0.25;
 [scriptDone _startup,"missing-dependency startup exits without waiting indefinitely"] call _assert;
 [!(missionNamespace getVariable ["VCM_SettingsInitialized",false]),"missing dependencies leave settings uninitialized"] call _assert;

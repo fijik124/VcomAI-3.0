@@ -10,22 +10,34 @@ export const sqfLiteral = value => Array.isArray(value)
   ? `[${value.map(sqfLiteral).join(',')}]` : `"${value.replaceAll('"','""')}"`;
 
 export function moduleLayout() {
-  const source = path.join(root,'Vcom/Functions/VCM_Functions');
-  const files = new Map(fs.readdirSync(source).filter(name => /^fn_.*\.sqf$/i.test(name))
-    .map(name => [name.slice(3,-4).toLowerCase(),name]));
-  const declarations = new Map([...fs.readFileSync(path.join(root,'Vcom/cfgFunctions.hpp'),'utf8')
-    .matchAll(/class\s+(\w+)\s*\{([^{}]*)\};/g)]
-    .filter(match => files.has(match[1].toLowerCase()))
-    .map(match => [match[1].toLowerCase(),{name:match[1],body:match[2].trim()}]));
+  const source = path.join(root,'addons');
+  const files = new Map();
+  const declarations = new Map();
   const owners = new Map();
   const ids = new Set();
   for (const module of project.modules) {
     assert.match(module.id,/^[a-z]+$/);
     assert.ok(!ids.has(module.id),`Duplicate module ${module.id}`);
     ids.add(module.id);
+    const directory = path.join(source,module.id,'functions');
+    for (const filename of fs.readdirSync(directory).filter(name => /^fn_.*\.sqf$/i.test(name))) {
+      const key = filename.slice(3,-4).toLowerCase();
+      assert.ok(!files.has(key),`Duplicate function ${filename}`);
+      files.set(key,path.join(module.id,'functions',filename));
+    }
+    for (const match of fs.readFileSync(path.join(source,module.id,'cfgFunctions.hpp'),'utf8')
+      .matchAll(/class\s+(\w+)\s*\{([^{}]*)\};/g)) {
+      const key = match[1].toLowerCase();
+      if (key === 'squadbeh') continue; // FSM is registered separately from SQF functions.
+      assert.ok(files.has(key),`Missing source for ${match[1]}`);
+      assert.ok(!declarations.has(key),`Duplicate declaration ${match[1]}`);
+      declarations.set(key,{name:match[1],body:match[2].trim()});
+    }
     for (const name of module.functions) {
       const key = name.toLowerCase();
       assert.ok(files.has(key),`Missing function ${name}`);
+      assert.equal(path.dirname(files.get(key)),path.join(module.id,'functions'),`Wrong module directory for ${name}`);
+      assert.ok(declarations.has(key),`Missing CfgFunctions declaration for ${name}`);
       assert.ok(!owners.has(key),`Function ${name} belongs to multiple PBOs`);
       owners.set(key,module.id);
     }
@@ -39,7 +51,7 @@ export function addonChecks() {
   return project.modules.map(module => [
     `${project.prefix}_${module.id}`,module.category,
     `${virtualRoot(module.id)}\\functions`,
-    module.id === 'main' ? ['VCM_fnc_AddonStart'] : module.functions
+    module.functions
       .filter(name => declarations.has(name.toLowerCase())).map(name => `VCM_fnc_${name}`)
   ]);
 }

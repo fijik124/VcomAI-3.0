@@ -9,7 +9,7 @@ if (_missing isNotEqualTo []) exitWith {
     false
 };
 VCM_SettingsInitialized = true;
-[] call compile preprocessFileLineNumbers "Vcom\Functions\VcomAI_DefaultSettings.sqf";
+[] call compile preprocessFileLineNumbers "addons\core\settings\VcomAI_DefaultSettings.sqf";
 [] call Vcm_Settings;
 // New controls use the shared descriptors even when an older advanced userconfig is retained.
 {

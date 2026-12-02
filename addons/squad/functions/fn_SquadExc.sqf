@@ -19,7 +19,7 @@ _group setVariable ["VCM_RunId", _run];
 _group setVariable ["VCM_BoundUnits", []];
 _group setVariable ["VCM_PeakStrength",(_group getVariable ["VCM_PeakStrength",0]) max ({alive _x} count units _group),true];
 VcmAI_ActiveList pushBackUnique _group;
-private _fsm = _group execFSM "Vcom\FSMS\fn_SQUADBEH.fsm";
+private _fsm = _group execFSM "addons\squad\fsm\fn_SQUADBEH.fsm";
 [_group, _run, _fsm] spawn {
     params ["_group", "_run", "_fsm"];
     private _units = [];

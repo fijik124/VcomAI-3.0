@@ -17,7 +17,10 @@ assert.equal(path.dirname(folder), path.join(root,'build/runtime'));
 fs.rmSync(folder, { recursive: true, force: true });
 fs.mkdirSync(folder, { recursive: true });
 fs.writeFileSync(path.join(folder,'addon-layout.sqf'),addon ? addonAssertions() : '// Mission-script mode has no addon modules.\n');
-if (!addon) fs.cpSync(path.join(root, 'Vcom'), path.join(folder, 'Vcom'), { recursive: true });
+if (!addon) {
+  fs.cpSync(path.join(root, 'addons'), path.join(folder, 'addons'), { recursive: true });
+  fs.copyFileSync(path.join(root, 'cfgFunctions.hpp'), path.join(folder, 'cfgFunctions.hpp'));
+}
 let description = fs.readFileSync(path.join(root,'description.ext'),'utf8');
 if (addon) description = description.replace(/class CfgFunctions\s*\{[\s\S]*?\};/,'');
 fs.writeFileSync(path.join(folder, 'description.ext'),description);
@@ -49,7 +52,7 @@ VCM_PerfSeconds=${seconds}; VCM_PerfEnabled=${!process.argv.includes('--vanilla'
 [] call compile preprocessFileLineNumbers "${suite}.sqf";
 diag_log format ["VCM_TEST_DONE: %1 checks, %2 failures",VCM_TestCount,VCM_TestFailures];
 `);
-fs.writeFileSync(path.join(folder, 'init.sqf'), (addon ? '' : '[] execVM "Vcom\\VcomInit.sqf";\n') + '[] execVM "regression.sqf";\n');
+fs.writeFileSync(path.join(folder, 'init.sqf'), (addon ? '' : '[] execVM "addons\\core\\VcomInit.sqf";\n') + '[] execVM "regression.sqf";\n');
 fs.writeFileSync(path.join(folder, 'mission.sqm'), `version=12;
 class Mission {
  addOns[]={"A3_Characters_F_BLUFOR","A3_Map_${world}"};

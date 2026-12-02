@@ -226,7 +226,7 @@
       "category": "Startup",
       "description": "Complete-mod dependency and startup entry point",
       "units": ["VCM_ModuleReconPoint", "VCM_ModuleDefensePoint", "VCM_ModuleFallbackPoint", "VCM_ModuleDangerPoint", "VCM_ModuleResetPoint", "VCM_ModuleRestartPoint", "VCM_ModuleForgetDanger", "VCM_ModuleResetGroup", "VCM_ModuleDoctrineAuto", "VCM_ModuleDoctrineRecon", "VCM_ModuleDoctrineAssault", "VCM_ModuleDoctrineDefend", "VCM_ModuleDoctrineConvoy"],
-      "functions": []
+      "functions": ["AddonStart"]
     }
   ]
 }

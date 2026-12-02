@@ -1,0 +1,66 @@
+class Squad
+{
+    file = "addons\squad\functions";
+    class SurrenderPlan {};
+    class Surrender {};
+    // group call VCM_fnc_SquadExc;
+    class SquadExc {};
+    class FireMoveReady {};
+    class BoundUnitReady {};
+    class FireMovePlan {};
+    class BoundPosition {};
+    class CoverProtection {};
+    class BoundSupport {};
+    class ReleaseBoundUnit {};
+    class EndFireMove {};
+    class FireMove {};
+    class TacticalReady {};
+    class TacticalUnits {};
+    class TacticalValid {};
+    class ReleaseTacticalUnit {};
+    class EndTactical {};
+    class TacticalSupport {};
+    class RunTactical {};
+    class RetreatPlan {};
+    class RetreatPosition {};
+    class Retreat {};
+    class TacticalTick {};
+    class DefensivePosition {};
+    class CounterFlankPlan {};
+    class ObjectivePlan {};
+    class ObjectiveTask {};
+    class ObjectiveValid {};
+    class ClearBuildingPlan {};
+    // [group, enemy] call VCM_fnc_ClearBuilding;
+    class ClearBuilding {};
+    // [groupLeader, moveDistance] call VCM_fnc_FindCover;
+    class FindCover {};
+    // [groupLeader] spawn VCM_fnc_FlankMove;
+    class FlankMove {};
+    // [groupLeader, moveDistance] call VCM_fnc_ForceMove;
+    class ForceMove {};
+    // unit call VCM_fnc_FrmChnge;
+    class FrmChnge {};
+    // group spawn VCM_fnc_Garrison;
+    class Garrison {};
+    // group call VCM_fnc_GarrisonLight;
+    class GarrisonLight {};
+    class SmokeCover {};
+    class OpenNearDoors {};
+    class TaskOperation {};
+    class CQBDoors {};
+    class CQBFloor {};
+    class CQBLink {};
+    class CQBLayout {};
+    class CQBRoute {};
+    class CQBMove {};
+    class CQBRoomAt {};
+    class CQBRelease {};
+    class ClearRooms {};
+};
+
+class FSM
+{
+    file = "addons\squad\fsm";
+    class SQUADBEH { ext = ".fsm"; };
+};

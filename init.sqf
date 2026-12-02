@@ -1,3 +1,3 @@
 //Exec Vcom AI function
-[] execVM "Vcom\VcomInit.sqf";
+[] execVM "addons\core\VcomInit.sqf";
 //End of Vcom commands

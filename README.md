@@ -17,9 +17,25 @@ The 3.8.0 addon is split into eight signed PBOs:
 
 Keep all eight PBOs together. They share runtime functions; individual PBOs are not independently removable plugins. Use feature settings to disable behavior. Splitting the files improves organization and targeted updates, without adding scheduler loops or changing the AI algorithms.
 
+Source folders match the PBO modules:
+
+```text
+addons/
+  core/        functions/, settings/, VcomInit.sqf
+  squad/       functions/, fsm/
+  vehicles/    functions/
+  safety/      functions/
+  support/     functions/
+  medical/     functions/
+  equipment/   functions/
+  main/        functions/fn_AddonStart.sqf, modules.hpp
+```
+
+Each module owns its `cfgFunctions.hpp`. Debugger settings are in [addons/core/functions/fn_CBASettings.sqf](addons/core/functions/fn_CBASettings.sqf). The root `cfgFunctions.hpp` includes the module registrations for mission-script installations; addon startup belongs to `main`. The build generates each module's `config.cpp` and `$PBOPREFIX$` from the project metadata.
+
 Install CBA_A3, ACE and `@VCOM_Edited_by_Fijik` on the server, headless clients and player clients, loading CBA_A3 and ACE first. The addon declares hard dependencies; mission-script startup reports missing dependencies in the RPT and exits. Remove previous VCOM editions, including `@VCOM_AI`, and embedded mission-script copies before loading it. Copy the supplied public key to the server's `keys` directory when signature verification is enabled. Merge the included `REMOTE-EXEC.hpp` into missions with restrictive remote-execution policies.
 
-Configure VCOM through CBA Addon Options. The non-CBA switch, vanilla treatment functions, hit reactions and unused medic scans are removed in 3.7.0. Existing tactical settings and mission-script installation remain supported. Optional `userconfig/VCOM_AI` startup defaults remain available for advanced settings; saved CBA values take priority. Source functions stay in their existing locations; [tools/addon-project.json](tools/addon-project.json) assigns every function to one PBO. The build copies each function once and rewrites the two internal resource paths to their owning PBOs.
+Configure VCOM through CBA Addon Options. The non-CBA switch, vanilla treatment functions, hit reactions and unused medic scans are removed in 3.7.0. Existing tactical settings and mission-script installation remain supported. Optional `userconfig/VCOM_AI` startup defaults remain available for advanced settings; saved CBA values take priority. [tools/addon-project.json](tools/addon-project.json) assigns every function to one module, and the build checks that its source is in the matching folder. The build copies each function once and rewrites mission-relative module paths to their PBO paths.
 
 Tactical movement uses silent orders and preserves progressing routes. Speech suppression also covers AI teammates in player-led groups; native command sentences are disabled on eligible player clients. Original voice settings return when VCOM is disabled or the group opts out. Player-led squads remain under player control. See [MIGRATION.md](MIGRATION.md) for removed legacy functions and compatibility notes.
 

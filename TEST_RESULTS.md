@@ -1,5 +1,9 @@
 # VCOM 3.8.0 completed in-game verification
 
+## Source module layout — December 2, 2026
+
+Moved sources into `addons/core`, `squad`, `vehicles`, `safety`, `support`, `medical`, `equipment` and `main`, matching the built PBOs. Updated module registrations, mission entry points, build paths and test preparation paths. The release build compiled **168 SQF files** and produced **eight signed PBOs**. No validation or runtime test suites were run for this reorganization, as requested; the historical results below predate it.
+
 ## CBA debugger menu verification — December 2, 2026
 
 Removed VCOM's startup assignment of server priority 2 for the two debugger switches. CBA now retains the operator's overwrite choice. The reported immediate reset on the user's dedicated server has not been reproduced; this change corrects the startup override without establishing it as the cause of that reset.
