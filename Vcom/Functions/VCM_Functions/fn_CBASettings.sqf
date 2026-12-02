@@ -97,9 +97,5 @@ private _order = [];
 } forEach _settings;
 _order sort true;
 {(_settings select (_x select 3)) call CBA_fnc_addSetting} forEach _order;
-// The server owns telemetry and visibility even when mission or client presets disagree.
-if (isServer) then {
-    {[_x,[_x,"server"] call CBA_settings_fnc_get,2,"server"] call CBA_settings_fnc_set}
-        forEach ["VCM_Debug","VCM_DEBUGOVERLAY"];
-};
+// Global CBA settings already override clients; leave mission priority to the operator.
 diag_log "VCOM: Registered CBA settings";

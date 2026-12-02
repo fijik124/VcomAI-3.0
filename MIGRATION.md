@@ -1,5 +1,9 @@
 # VCOM Edited by Fijik: Arma 3 2.22 migration
 
+## CBA debugger controls (December 2, 2026)
+
+VCOM no longer forces **Overwrite Mission** for `VCM_Debug` and `VCM_DEBUGOVERLAY` at startup. Both remain global CBA settings, with saved values and priorities managed by CBA. Logged-in administrators can change their value checkboxes under **Addon Options > Server > VCOM Edited by Fijik** and press **OK**. Enable **Overwrite Mission** there when the server should take precedence over a mission preset.
+
 ## Maintenance and order responsiveness (December 2, 2026)
 
 - Scripted tactical movement uses silent `doMove` orders. Fire-and-movement advances retain progressing routes and reissue orders only when stalled, diverted or finishing a recovery leg.

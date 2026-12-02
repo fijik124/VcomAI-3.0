@@ -18,6 +18,42 @@ private _ready = [{hasInterface && {!isNull player} && {!isNull findDisplay 46} 
     {missionNamespace getVariable ["VCM_ServerReady",false]}},30] call _await;
 [_ready,"test runs with an actual player display and VCOM startup"] call _assert;
 if (!_ready) exitWith {diag_log format ["VCM_DEBUG_TEST_DONE: %1 checks, %2 failures",_count,_failures]; endMission "LOSER"};
+// Stage checkbox edits in CBA's menu, then apply through its visible OK button.
+private _debugSettings = ["VCM_Debug","VCM_DEBUGOVERLAY"];
+private _savedDebugSettings = _debugSettings apply {[_x,[_x,"server"] call CBA_settings_fnc_get,[_x,"server"] call CBA_settings_fnc_priority]};
+[_savedDebugSettings findIf {_x select 2 != 1} < 0,"VCOM startup leaves the debugger's mission override under CBA control"] call _assert;
+{
+    private _value = _x;
+    [] call CBA_settings_fnc_openSettingsMenu;
+    private _display = uiNamespace getVariable ["cba_settings_display",displayNull];
+    (_display displayCtrl 9003) call CBA_settings_fnc_gui_sourceChanged;
+    private _list = _display displayCtrl 4312;
+    private _index = -1;
+    for "_i" from 0 to (lbSize _list - 1) do {
+        if (toLower (_list lbData _i) == "vcom edited by fijik") exitWith {_index = _i};
+    };
+    [_index >= 0,"CBA menu contains the VCOM category"] call _assert;
+    if (_index >= 0) then {_list lbSetCurSel _index};
+    {
+        private _name = _x;
+        private _rows = (allControls _display) select {toLower (_x getVariable ["cba_settings_setting",""]) == toLower _name};
+        private _row = _rows param [0,controlNull];
+        private _checkbox = _row controlsGroupCtrl 5100;
+        [!isNull _checkbox && {ctrlEnabled _checkbox},_name + ": server value checkbox is editable"] call _assert;
+        _checkbox cbSetChecked _value;
+        (uiNamespace getVariable "cba_settings_serverTemp") setVariable [_name,[_value,[_name,"server"] call CBA_settings_fnc_priority]];
+    } forEach _debugSettings;
+    // CBA retains a hidden BI Cancel control with the same ID; select the visible OK.
+    private _buttons = (allControls _display) select {ctrlIDC _x == 2 && {ctrlShown _x} && {ctrlEnabled _x} && {ctrlClassName _x == "RscButtonMenuOK"}};
+    [count _buttons == 1,"CBA menu exposes one active Apply/OK button"] call _assert;
+    if (count _buttons == 1) then {(_buttons select 0) ctrlActivate true} else {_display closeDisplay 2};
+    sleep 0.3;
+    {
+        [([_x,"server"] call CBA_settings_fnc_get) isEqualTo _value && {(missionNamespace getVariable _x) isEqualTo _value},
+            format ["%1: CBA menu applies %2 without reverting",_x,_value]] call _assert;
+    } forEach _debugSettings;
+} forEach [true,false,true];
+{[_x select 0,_x select 1,_x select 2,"server",true] call CBA_settings_fnc_set} forEach _savedDebugSettings;
 private _sentences = sentencesEnabled;
 private _playerGroup = group player;
 private _teammate = _playerGroup createUnit ["B_Soldier_F",[505,500,0],[],0,"NONE"];

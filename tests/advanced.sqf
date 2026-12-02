@@ -32,10 +32,10 @@ private _budgetDefault = ["VCM_BUDGETMS","default"] call CBA_settings_fnc_get;
     private _serverPriority = [_name,"server"] call CBA_settings_fnc_priority;
     private _missionValue = [_name,"mission"] call CBA_settings_fnc_get;
     private _missionPriority = [_name,"mission"] call CBA_settings_fnc_priority;
-    [_serverPriority == 2,format ["%1 defaults to server authority over mission presets",_name]] call _assert;
+    [_serverPriority == 1,format ["%1 uses normal global CBA priority without forcing the mission override",_name]] call _assert;
     {
         [_name,!_x,1,"mission"] call CBA_settings_fnc_set;
-        [_name,_x,_serverPriority,"server"] call CBA_settings_fnc_set;
+        [_name,_x,2,"server"] call CBA_settings_fnc_set;
         sleep 0.1;
         [missionNamespace getVariable _name isEqualTo _x,format ["server operator can switch %1 to %2 through CBA",_name,_x]] call _assert;
         [[_name,_x] in ([] call VCM_fnc_SettingsSnapshot),"server debugger choice enters synchronized settings"] call _assert;

@@ -1,5 +1,17 @@
 # VCOM 3.8.0 completed in-game verification
 
+## CBA debugger menu verification — December 2, 2026
+
+Removed VCOM's startup assignment of server priority 2 for the two debugger switches. CBA now retains the operator's overwrite choice. The reported immediate reset on the user's dedicated server has not been reproduced; this change corrects the startup override without establishing it as the cause of that reset.
+
+- Static validation: **303 SQF files, zero errors, 444 advisory warnings**. All eight signed PBOs rebuilt.
+- Packaged graphical suite: **44 checks, zero failures**. The added regression opens CBA's Server tab, verifies both value checkboxes are editable, stages on/off/on edits and activates the visible native OK button. Both CBA values and runtime values match after each save. This exercises the menu save path; checkbox edits are staged programmatically, so it does not test physical mouse input. Existing player-order, gameplay/Zeus overlay and recorder checks also pass. Log: `build/debug/run-20261202-170308/arma3_x64_2026-12-02_17-03-09.rpt`.
+- Focused packaged dedicated-server test with one HC: **8 checks, zero failures**. CBA's remote save event applies on/off/on at normal global priority, survives per-setting refresh and reaches the client; the server confirms the final values. Log: `build/multiplayer/run-20261202-170309/server/arma3server_x64_2026-12-02_17-03-09.rpt`.
+
+The graphical menu and dedicated-server transport were tested separately. A human player's logged-in-admin menu on the user's dedicated server remains unverified. Unrelated runtime and load suites were not repeated for this settings-only change.
+
+## Previously completed user checks
+
 **Done: 10 of 24 checks. Waiting: 14 checks.**
 
 Source: the user's `true` marks in the original in-game checklist, recorded on November 15, 2026. These are user-reported in-game results, separate from the automated native and graphical test counts in [MIGRATION.md](MIGRATION.md). Session date, terrain, mod set, server topology, RPT evidence and numerical benchmark results were not supplied.
